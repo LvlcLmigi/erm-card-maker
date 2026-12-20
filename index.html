@@ -402,6 +402,8 @@ async function shot(c,s,round){
   host.innerHTML=sideHTML(c,s);document.body.appendChild(host);
   const el=host.firstElementChild;el.style.boxShadow="none";if(!round)el.style.borderRadius="0";
   await document.fonts.ready;fitText(el);
+  // the image tool paints a highlight that wraps lines as one box, so highlight word by word
+  el.querySelectorAll("mark").forEach(m=>{const f=document.createDocumentFragment();const ws=m.textContent.split(/(?<=\s)/);ws.forEach((w,i)=>{const k=document.createElement("mark");k.textContent=w;k.style.cssText=`padding:0 ${i===ws.length-1?2:1}px 0 ${i?0:2}px;margin-right:${i===ws.length-1?0:-1}px`;f.append(k)});m.replaceWith(f)});
   try{return await html2canvas(el,{scale:2,backgroundColor:null,logging:false})}finally{host.remove()}
 }
 const blob=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
