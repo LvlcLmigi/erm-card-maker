@@ -120,7 +120,7 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
     <button id="pngB">Save back PNG</button>
     <button id="zip">Save whole deck as ZIP</button>
   </div>
-  <p class="hint">The ZIP holds every card’s front and back at 300 dpi (3.5 × 2.5 in), US Letter print sheets with backs mirrored for double-sided printing, and the deck file for editing later.</p>
+  <p class="hint">Each card saves twice: with rounded corners like the preview, and square-cornered for printing. The ZIP holds both sets of every front and back at 300 dpi (3.5 × 2.5 in), US Letter print sheets with backs mirrored for double-sided printing, and the deck file for editing later.</p>
 
   <div class="panel">
     <h2>Decks</h2>
@@ -397,17 +397,21 @@ $("imp").addEventListener("change",async e=>{
 });
 
 // ---- images ----
-async function shot(c,s){
+async function shot(c,s,round){
   const host=document.createElement("div");host.style.cssText="position:fixed;left:-3000px;top:0";
   host.innerHTML=sideHTML(c,s);document.body.appendChild(host);
-  const el=host.firstElementChild;el.style.boxShadow="none";el.style.borderRadius="0";
+  const el=host.firstElementChild;el.style.boxShadow="none";if(!round)el.style.borderRadius="0";
   await document.fonts.ready;fitText(el);
   try{return await html2canvas(el,{scale:2,backgroundColor:null,logging:false})}finally{host.remove()}
 }
 const blob=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
 const ready=()=>{if(!window.html2canvas){toast("The image tool didn’t load. Check your connection and reload.");return false}return true};
-$("pngF").onclick=async()=>{if(!ready())return;try{await saveFile(fname(C().topic)+"-front.png",await blob(await shot(C(),"f")))}catch(e){toast("The image wasn’t saved.")}};
-$("pngB").onclick=async()=>{if(!ready())return;try{await saveFile(fname(C().topic)+"-back.png",await blob(await shot(C(),"b")))}catch(e){toast("The image wasn’t saved.")}};
+async function savePair(s){
+  if(!ready())return;const c=C(),n=fname(c.topic)+(s==="f"?"-front":"-back");
+  try{await saveFile(n+"-rounded.png",await blob(await shot(c,s,true)));await saveFile(n+"-print.png",await blob(await shot(c,s,false)))}catch(e){toast("The image wasn’t saved.")}
+}
+$("pngF").onclick=()=>savePair("f");
+$("pngB").onclick=()=>savePair("b");
 function sheet(cvs,mirror){
   const pg=document.createElement("canvas");pg.width=2550;pg.height=3300;
   const x=pg.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,2550,3300);
@@ -423,11 +427,12 @@ $("zip").onclick=async()=>{
   const b=$("zip"),t=b.textContent;b.disabled=true;
   try{
     const z=new JSZip(),d=D(),cards=d.cards,pad=n=>String(n).padStart(2,"0");
-    const fr=z.folder("cards"),pr=z.folder("print-sheets");let F=[],B=[];
+    const rd=z.folder("cards-rounded"),fr=z.folder("cards-print"),pr=z.folder("print-sheets");let F=[],B=[];
     for(let i=0;i<cards.length;i++){
       b.textContent=`Drawing card ${i+1} of ${cards.length}…`;
       const f=await shot(cards[i],"f"),k=await shot(cards[i],"b"),nm=`${pad(i+1)}-${fname(cards[i].topic)}`;
       fr.file(nm+"-front.png",await blob(f));fr.file(nm+"-back.png",await blob(k));
+      rd.file(nm+"-front.png",await blob(await shot(cards[i],"f",true)));rd.file(nm+"-back.png",await blob(await shot(cards[i],"b",true)));
       F.push(f);B.push(k);
       if(F.length===8||i===cards.length-1){const p=Math.ceil((i+1)/8);b.textContent=`Making print sheet ${p}…`;pr.file(`sheet-${pad(p)}-fronts.png`,await blob(sheet(F,false)));pr.file(`sheet-${pad(p)}-backs.png`,await blob(sheet(B,true)));F=[];B=[]}
     }
