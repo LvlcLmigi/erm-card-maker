@@ -1,0 +1,12 @@
+# Erm, actually… card maker
+
+A fan-made web page for writing custom cards for *Um, Actually*-style trivia correction games. Not affiliated with the game's publishers.
+
+Live at https://erm.volbeat.vip
+
+- Keep several decks in the browser; export and import them as `.json` files
+- Statement cards (highlighted hint plus a correction strip) and shiny or real-life-skills question cards
+- Each back is either a second question or the deck's own editable back design
+- Save single front or back PNGs, or a ZIP of the whole deck with 300 dpi cards, mirrored double-sided print sheets and the deck file
+
+It's a single static `index.html` served by GitHub Pages.

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Um, Actually card maker</title>
+<meta name="claude:search" content="A fan card maker for writing custom trivia correction cards for a nerdy-corrections party game. You keep several decks, write statement cards with a highlighted hint and a correction, or gold and red bordered question cards, and design a card back. Decks import and export as files, and cards save as PNGs, a ZIP of the whole deck, or print sheets. Similar to a card generator or trivia card template.">
+<meta name="description" content="Make, print and share custom cards for Um, Actually style trivia correction games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;0,6..12,800;1,6..12,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ea,#15161b);--panel:light-dark(#fff,#1f2128);--ink:light-dark(#17181d,#eeeef2);--mute:light-dark(#5b5e69,#a3a6b2);--line:light-dark(#d9d6cc,#33363f);--acc:#ffcf1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:#17181d;color:#fff;position:relative;overflow:hidden}
+header .in{max-width:1240px;margin:auto;padding:22px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+header h1{font:700 clamp(28px,4vw,42px)/1.05 Oswald,sans-serif;margin:0;font-style:italic}
+header p{margin:0;color:#c9cad2;flex:1 1 300px}
+.stripes{position:absolute;right:-60px;top:0;bottom:0;width:340px;display:flex;transform:skewX(-28deg);opacity:.9}
+.stripes i{flex:1}
+main{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stripes{opacity:.35}}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:560px){.sides{grid-template-columns:minmax(0,1fr)}}
+.sides .side{display:block;width:100%;height:auto;border:0;background:none;padding:0;text-align:start;min-height:0;border-radius:14px;font-weight:400}
+.side .lb{display:block;font:700 15px/1 Oswald,sans-serif;font-style:italic;margin:0 0 8px;color:var(--mute)}
+.side[aria-pressed=true] .lb{color:var(--ink)}
+.side[aria-pressed=true] .fit{outline:3px solid var(--acc);outline-offset:4px;border-radius:14px}
+.fit{width:100%;aspect-ratio:7/5;position:relative}
+.fit>.card{position:absolute;left:0;top:0;transform-origin:0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri{background:var(--acc);color:#17181d;border-color:var(--acc)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+#ed{margin-top:0}
+.panel h2{font:700 20px/1.1 Oswald,sans-serif;margin:0 0 12px;font-style:italic}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+input[type=color]{padding:4px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;margin:14px 0 4px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.deck{display:grid;gap:6px;margin-top:6px;max-height:420px;overflow:auto;padding:2px}
+.deck button{display:flex;align-items:center;gap:10px;text-align:start;font-weight:600;width:100%;justify-content:flex-start}
+.deck button[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.deck .sw{width:14px;height:14px;border-radius:3px;flex:none}
+.deck .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck .ty{font-size:12px;color:var(--mute);font-weight:400}
+.dk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17181d;color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
+.toast button{min-height:36px;background:var(--acc);color:#111;border:0}
+.only-shiny,.only-stmt,.only-face,.only-design{display:none}
+.t-stmt .only-stmt,.t-shiny .only-shiny,.m-face .only-face,.m-design .only-design{display:block}
+.sample{font-size:13px;color:var(--mute);margin:6px 0 0}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);font-size:13px}
+
+/* ---- the card: 525x375 = 3.5x2.5in at 150dpi ---- */
+.card{width:525px;height:375px;background:#fff;color:#16171c;border-radius:18px;overflow:hidden;font-family:"Nunito Sans",sans-serif;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.25);position:relative}
+.card.frame{padding:10px}
+.card.frame .face{border-radius:10px}
+.card .face{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+.card .hd{height:58px;flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 0}
+.card .tp{height:44px;display:flex;align-items:center;padding:0 22px 0 20px;background:#16171c;transform:skewX(-14deg);margin-left:-8px}
+.card .tp span{display:block;transform:skewX(14deg);font:700 25px/1 Oswald,sans-serif;font-style:italic;text-transform:uppercase;color:#fff;white-space:nowrap}
+.card .ct{background:#fff;color:#16171c;font:700 14px/1 Oswald,sans-serif;text-transform:uppercase;padding:7px 12px;border-radius:999px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.card .ct b{width:9px;height:9px;border-radius:50%;display:block}
+.card .bd{flex:1;padding:14px 20px 0;display:flex;flex-direction:column}
+.card .st{font-size:17px;line-height:1.42;margin:0}
+.card .st strong{font-weight:800}
+.card .st mark{background:#ffe14d;color:#16171c;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.card .er{margin-top:auto;background:#2fa84f;color:#fff;border-radius:999px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;font-weight:800;font-size:15px;line-height:1.2}
+.card .er i{width:28px;height:28px;border-radius:50%;background:#fff;color:#2fa84f;flex:none;display:flex;align-items:center;justify-content:center;font:700 18px/1 Oswald,sans-serif;font-style:normal}
+.card .ex{color:#1f8a3f;font-size:13px;line-height:1.35;margin:6px 0 12px;padding-left:4px;display:flex;gap:6px}
+.card .ex::before{content:"✓";font-weight:800}
+.card .ex:empty{display:none}
+.card .qt{font:700 13px/1 Oswald,sans-serif;text-transform:uppercase;color:#6b6e78;margin-bottom:6px}
+.card .an{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.card .an li{border:2px solid #e3e3e8;border-radius:10px;padding:5px 10px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.card .an li.ok{border-color:#2fa84f;background:#e8f7ec}
+.card .an li.ok::after{content:"✓";color:#1f8a3f}
+.card .sh{margin-top:auto;margin-bottom:12px;color:#8a8d96;font-size:13px;line-height:1.35}
+.card .sh:empty{display:none}
+.card .sh b{font-weight:800;text-transform:uppercase;font-size:11px;margin-right:4px}
+.card .ft{height:8px;flex:none}
+/* back design */
+.card.bk{justify-content:center;align-items:center;text-align:center;background-size:cover;background-position:center}
+.card.bk .bs{position:absolute;left:-40px;right:-40px;top:58%;height:96px;display:flex;flex-direction:column;transform:rotate(-14deg)}
+.card.bk .bs i{flex:1}
+.card.bk .tt{position:relative;font:700 56px/1 Oswald,sans-serif;font-style:italic;text-transform:uppercase;padding:0 24px;transform:rotate(-6deg);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.card.bk .tg{position:relative;font:800 16px/1.2 "Nunito Sans",sans-serif;margin-top:14px;padding:6px 16px;border-radius:999px;transform:rotate(-6deg)}
+.card.bk .tg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="stripes" aria-hidden="true"><i style="background:#e5342b"></i><i style="background:#ffcf1f"></i><i style="background:#3bb54a"></i><i style="background:#2b8fe0"></i></div>
+<div class="in"><h1>Custom card maker</h1><p>Write your own nerdy-correction cards: a statement with one mistake hidden in it, a highlighted hint, and the correction.</p></div></header>
+
+<main>
+<section aria-label="Card preview">
+  <div class="sides">
+    <button class="side" id="sideF" aria-pressed="true"><span class="lb">Front</span><span class="fit" id="fitF" style="display:block"></span></button>
+    <button class="side" id="sideB" aria-pressed="false"><span class="lb">Back</span><span class="fit" id="fitB" style="display:block"></span></button>
+  </div>
+  <div class="bar">
+    <button class="pri" id="pngF">Save front PNG</button>
+    <button id="pngB">Save back PNG</button>
+    <button id="zip">Save whole deck as ZIP</button>
+  </div>
+  <p class="hint">The ZIP holds every card’s front and back at 300 dpi (3.5 × 2.5 in), US Letter print sheets with backs mirrored for double-sided printing, and the deck file for editing later.</p>
+
+  <div class="panel">
+    <h2>Decks</h2>
+    <div class="dk">
+      <div><label for="deckSel">Current deck</label><select id="deckSel"></select></div>
+      <button id="deckNew">New deck</button>
+    </div>
+    <label for="deckName">Deck name</label>
+    <input id="deckName" maxlength="60">
+    <div class="bar">
+      <button id="deckDup">Duplicate deck</button>
+      <button id="deckDel">Delete deck</button>
+      <button id="exp1">Export deck</button>
+      <button id="expAll">Export all decks</button>
+      <span class="btn file">Import deck file<input type="file" id="imp" accept=".json,application/json" multiple aria-label="Import deck file"></span>
+    </div>
+    <p class="hint">Exported decks are .json files. Import adds them as new decks, so you can edit them, share them, or move them to another computer. Decks are also kept in this browser automatically.</p>
+    <hr>
+    <h2>Cards in this deck</h2>
+    <div class="bar" style="margin:0 0 6px">
+      <button id="add">New card</button><button id="dup">Duplicate</button><button id="up" aria-label="Move card up">↑</button><button id="down" aria-label="Move card down">↓</button><button id="del">Delete</button>
+    </div>
+    <div class="deck" id="deck"></div>
+    <p class="sample" id="samp">The starter deck’s cards are examples to show the format. Edit or delete them.</p>
+  </div>
+</section>
+
+<section class="panel" id="ed" aria-label="Card editor">
+  <h2 id="edh">Edit front</h2>
+  <div class="seg" id="sideSeg"><button data-s="f" aria-pressed="true">Front</button><button data-s="b" aria-pressed="false">Back</button></div>
+
+  <div id="backMode">
+    <label>This card’s back</label>
+    <div class="seg" id="modes"><button data-m="design">Deck back design</button><button data-m="face">Another question</button></div>
+    <p class="hint">Like the real cards, a back can hold a second question. Or use the deck’s back design, which you edit below and which every card using it shares.</p>
+  </div>
+
+  <div class="only-face" id="faceEd">
+    <label>Card type</label>
+    <div class="seg" id="types">
+      <button data-t="stmt">Statement</button><button data-t="shiny">Shiny (gold)</button><button data-t="skills">Real-life skills (red)</button>
+    </div>
+    <div class="row">
+      <div><label for="topic">Topic</label><input id="topic" maxlength="40"></div>
+      <div><label for="cat">Category</label><select id="cat"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="catname">Category label <small>on card</small></label><input id="catname" maxlength="18"></div>
+      <div><label for="color">Header colour</label><input id="color" type="color"></div>
+    </div>
+    <div class="only-stmt">
+      <label for="lead">Source line <small>bold, before the dash, e.g. “1982 Film”</small></label>
+      <input id="lead" maxlength="40">
+      <label for="stmt">Statement <small>put the hint in [[double brackets]]</small></label>
+      <textarea id="stmt" rows="4"></textarea>
+      <p class="hint">The host reads this aloud. The [[highlighted]] part is the hint they can repeat when players are stuck.</p>
+      <label for="err">Error and correction <small>green strip, not read aloud</small></label>
+      <input id="err" maxlength="90">
+      <label for="exp">Extra detail <small>optional ✓ line</small></label>
+      <input id="exp" maxlength="140">
+    </div>
+    <div class="only-shiny">
+      <label for="qtype">Question type</label>
+      <input id="qtype" maxlength="30" placeholder="e.g. Odd one out, Two of a kind">
+      <label for="q">Question <small>read aloud</small></label>
+      <textarea id="q" rows="3"></textarea>
+      <label for="ans">Answers <small>one per line, start the right one(s) with *</small></label>
+      <textarea id="ans" rows="4"></textarea>
+      <label for="shh">Shh note <small>grey, optional context for the host</small></label>
+      <input id="shh" maxlength="140">
+    </div>
+  </div>
+
+  <div class="only-design" id="designEd">
+    <h2 style="margin-top:18px">Deck back design</h2>
+    <label for="bTitle">Title</label><input id="bTitle" maxlength="30">
+    <label for="bTag">Tagline <small>optional</small></label><input id="bTag" maxlength="50">
+    <div class="row">
+      <div><label for="bBg">Background</label><input id="bBg" type="color"></div>
+      <div><label for="bInk">Title colour</label><input id="bInk" type="color"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="bStr"> Show stripes</label>
+    <div class="row4">
+      <input id="bS1" type="color" aria-label="Stripe 1 colour"><input id="bS2" type="color" aria-label="Stripe 2 colour"><input id="bS3" type="color" aria-label="Stripe 3 colour"><input id="bS4" type="color" aria-label="Stripe 4 colour">
+    </div>
+    <label>Background picture <small>optional, covers the card</small></label>
+    <div class="bar" style="margin-top:0"><span class="btn file">Choose picture<input type="file" id="bImg" accept="image/*" aria-label="Choose background picture"></span><button id="bImgX">Remove picture</button></div>
+    <label for="bDim">Darken picture <small id="bDimV"></small></label>
+    <input id="bDim" type="range" min="0" max="80" step="5" style="padding:0">
+    <button id="bReset" style="margin-top:12px">Reset back design</button>
+  </div>
+</section>
+</main>
+<footer>A fan-made tool for writing your own cards. Not affiliated with the game’s publishers.</footer>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const CATS=[["Comics","#e5342b"],["Cartoons","#3bb54a"],["Film","#2b8fe0"],["TV","#14a3a8"],["Sci-fi","#3a63d8"],["Fantasy","#7a4fd0"],["Games","#9b3fc4"],["Anime","#d6336c"],["Horror","#f07d1a"],["Books","#1f4e8c"],["Music","#e64fa0"],["Science","#1aa37a"],["History","#9c6b2f"],["Internet","#00a2c7"],["Sports","#d9a400"],["Custom","#555a66"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hl=s=>esc(s).replace(/\[\[([\s\S]+?)\]\]/g,"<mark>$1</mark>");
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:"#555a66";
+const uid=()=>Math.random().toString(36).slice(2,9);
+const FF=["type","topic","cat","catname","color","lead","stmt","err","exp","qtype","q","ans","shh"];
+const face=o=>{const f={type:"stmt",topic:"",cat:"Comics",catname:"Comics",color:"#e5342b",lead:"",stmt:"",err:"",exp:"",qtype:"",q:"",ans:"",shh:""};for(const k of FF)if(o&&o[k]!=null)f[k]=String(o[k]);if(!["stmt","shiny","skills"].includes(f.type))f.type="stmt";f.color=hex(f.color);return f};
+const card=o=>({id:uid(),...face(o),b:{mode:o?.b?.mode==="face"?"face":"design",...face(o?.b)}});
+const BACK={title:"Erm, actually…",tag:"Custom deck",bg:"#17181d",ink:"#ffffff",stripes:true,s:["#e5342b","#ffcf1f","#3bb54a","#2b8fe0"],img:"",dim:30};
+const back=o=>{const b={...BACK,s:[...BACK.s]};if(o){for(const k of["title","tag"])if(o[k]!=null)b[k]=String(o[k]);for(const k of["bg","ink"])if(o[k])b[k]=hex(o[k]);b.stripes=o.stripes!==false;if(Array.isArray(o.s))b.s=b.s.map((c,i)=>o.s[i]?hex(o.s[i]):c);if(typeof o.img==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.img))b.img=o.img;b.dim=Math.max(0,Math.min(80,+o.dim||0))}return b};
+const deckOf=o=>({id:uid(),name:String(o?.name||"Untitled deck").slice(0,60),back:back(o?.back),cards:(Array.isArray(o?.cards)?o.cards:Array.isArray(o)?o:[]).filter(c=>c&&typeof c==="object").map(card)});
+const SAMPLE=()=>deckOf({name:"Starter deck",cards:[
+ {type:"stmt",topic:"The Hobbit",cat:"Books",catname:"Books",color:"#1f4e8c",lead:"1937 Novel",stmt:"Gandalf talks a reluctant Bilbo Baggins into joining Thorin Oakenshield [[and his company of twelve dwarves]] on a quest to take back the Lonely Mountain from the dragon Smaug.",err:"Thorin’s company had thirteen dwarves, not twelve.",exp:"Bilbo was brought along so the party wouldn’t number an unlucky thirteen.",
+  b:{mode:"face",type:"stmt",topic:"Treasure Island",cat:"Books",catname:"Books",color:"#1f4e8c",lead:"1883 Novel",stmt:"Young Jim Hawkins sails for a buried hoard aboard the Hispaniola, where the ship’s cook [[Captain Flint]] turns out to be the leader of the mutineers.",err:"The cook is Long John Silver. Flint is his parrot.",exp:"The parrot is named after the late pirate Captain Flint."}},
+ {type:"stmt",topic:"Pac-Man",cat:"Games",catname:"Games",color:"#9b3fc4",lead:"1980 Arcade Game",stmt:"Players steer Pac-Man around a maze eating dots while avoiding the four ghosts: Blinky, Pinky, Inky [[and Sue]].",err:"The fourth ghost is Clyde.",exp:"Sue only shows up later, in Ms. Pac-Man."},
+ {type:"shiny",topic:"The Solar System",cat:"Science",catname:"Science",color:"#1aa37a",qtype:"Odd one out",q:"Which of these is NOT a moon of Jupiter?",ans:"Io\nEuropa\n*Titan\nGanymede",shh:"Titan is Saturn’s largest moon."}
+]});
+
+// ---- storage ----
+const KEY="umcards.v2";
+let S,last=null,side="f";
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+if(S&&Array.isArray(S.decks)&&S.decks.length){S={decks:S.decks.map(deckOf),d:S.d|0,c:S.c|0}}
+else{
+  let old=null;try{old=JSON.parse(localStorage.getItem("umcards.deck")||"null")}catch(e){}
+  S={decks:[Array.isArray(old)&&old.length?deckOf({name:"My deck",cards:old}):SAMPLE()],d:0,c:0};
+}
+const D=()=>S.decks[S.d],C=()=>D().cards[S.c];
+function clamp(){S.d=Math.max(0,Math.min(S.d,S.decks.length-1));if(!D().cards.length)D().cards.push(card());S.c=Math.max(0,Math.min(S.c,D().cards.length-1))}
+clamp();
+let st;
+function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("This browser is out of storage space. Export your decks to keep them.")}},250)}
+
+// ---- rendering ----
+function faceHTML(c){
+  const col=hex(c.color);
+  const frame=c.type==="shiny"?"linear-gradient(135deg,#f6d46a,#b8861b 45%,#f9e08f 70%,#a87a14)":c.type==="skills"?"#d8322b":"";
+  let body;
+  if(c.type==="stmt"){
+    body=`<p class="st">${c.lead?`<strong>${esc(c.lead)} —</strong> `:""}${hl(c.stmt)}</p>
+    <div class="er"><i>!</i><span>${esc(c.err||"Write the error and correction here")}</span></div>
+    <div class="ex">${esc(c.exp)}</div>`;
+  }else{
+    const an=(c.ans||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,6);
+    body=`${c.qtype?`<div class="qt">${esc(c.qtype)}</div>`:""}<p class="st">${hl(c.q)}</p>
+    <ul class="an">${an.map(a=>a[0]==="*"?`<li class="ok">${esc(a.slice(1).trim())}</li>`:`<li>${esc(a)}</li>`).join("")}</ul>
+    <div class="sh">${c.shh?`<b>Shh</b>${esc(c.shh)}`:""}</div>`;
+  }
+  return `<div class="card${frame?" frame":""}" style="${frame?`background:${frame}`:""}"><div class="face">
+   <div class="hd" style="background:${col}"><div class="tp"><span>${esc(c.topic||"Topic")}</span></div><div class="ct"><b style="background:${col}"></b>${esc(c.catname||c.cat||"")}</div></div>
+   <div class="bd">${body}</div><div class="ft" style="background:${col}"></div></div></div>`;
+}
+function backHTML(b){
+  const img=b.img?`background-image:linear-gradient(rgba(0,0,0,${b.dim/100}),rgba(0,0,0,${b.dim/100})),url(${b.img});`:"";
+  return `<div class="card bk" style="background-color:${hex(b.bg)};${img}">
+   ${b.stripes?`<div class="bs">${b.s.map(c=>`<i style="background:${hex(c)}"></i>`).join("")}</div>`:""}
+   <div class="tt" style="color:${hex(b.ink)}">${esc(b.title)}</div>
+   <div class="tg" style="background:${hex(b.ink)};color:${hex(b.bg)}">${esc(b.tag)}</div></div>`;
+}
+const sideHTML=(c,s)=>s==="f"?faceHTML(c):c.b.mode==="face"?faceHTML(c.b):backHTML(D().back);
+function fitText(root){
+  if(root.classList.contains("bk")){const t=root.querySelector(".tt");let fs=56;t.style.fontSize=fs+"px";while(t.scrollWidth>t.clientWidth+1&&fs>22){fs-=2;t.style.fontSize=fs+"px"}return}
+  const tp=root.querySelector(".tp span"),hd=root.querySelector(".hd"),ct=root.querySelector(".ct");
+  let fs=25;tp.style.fontSize=fs+"px";
+  while(tp.scrollWidth>hd.clientWidth-ct.offsetWidth-60&&fs>14){fs--;tp.style.fontSize=fs+"px"}
+  const bd=root.querySelector(".bd"),p=root.querySelector(".st");
+  let s=17;p.style.fontSize=s+"px";
+  while(bd.scrollHeight>bd.clientHeight+1&&s>11){s-=.5;p.style.fontSize=s+"px"}
+}
+function scale(){for(const f of[$("fitF"),$("fitB")]){const c=f.firstElementChild;if(c)c.style.transform=`scale(${f.clientWidth/525})`}}
+const ro=new ResizeObserver(scale);ro.observe($("fitF"));ro.observe($("fitB"));
+function preview(){
+  for(const[s,f]of[["f",$("fitF")],["b",$("fitB")]]){f.innerHTML=sideHTML(C(),s);fitText(f.firstElementChild)}
+  scale();
+}
+const tname=t=>t==="stmt"?"Statement":t==="shiny"?"Shiny":"Skills";
+function list(){
+  $("deckSel").innerHTML=S.decks.map((d,i)=>`<option value="${i}"${i===S.d?" selected":""}>${esc(d.name)} (${d.cards.length})</option>`).join("");
+  $("deckName").value=D().name;
+  $("deck").innerHTML=D().cards.map((c,i)=>`<button data-i="${i}" aria-current="${i===S.c}"><span class="sw" style="background:${hex(c.color)}"></span><span class="nm">${esc(c.topic||"Untitled")}${c.b.mode==="face"?` / ${esc(c.b.topic||"Untitled")}`:""}</span><span class="ty">${tname(c.type)}</span></button>`).join("");
+  $("samp").hidden=D().name!=="Starter deck";
+}
+const target=()=>side==="f"?C():C().b;
+function load(){
+  const c=C(),t=target(),b=D().back;
+  const design=side==="b"&&c.b.mode==="design";
+  $("edh").textContent=side==="f"?"Edit front":"Edit back";
+  document.querySelectorAll("#sideSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===side));
+  $("sideF").setAttribute("aria-pressed",side==="f");$("sideB").setAttribute("aria-pressed",side==="b");
+  $("backMode").hidden=side==="f";
+  document.querySelectorAll("#modes button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===c.b.mode));
+  $("ed").className="panel "+(design?"m-design":"m-face "+(t.type==="stmt"?"t-stmt":"t-shiny"));
+  if(!design){
+    for(const f of FF)if(f!=="type"&&f!=="cat")$(f).value=t[f]??"";
+    $("cat").value=CATS.some(x=>x[0]===t.cat)?t.cat:"Custom";
+    document.querySelectorAll("#types button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t.type));
+  }else{
+    $("bTitle").value=b.title;$("bTag").value=b.tag;$("bBg").value=b.bg;$("bInk").value=b.ink;$("bStr").checked=b.stripes;
+    b.s.forEach((c,i)=>$("bS"+(i+1)).value=c);$("bDim").value=b.dim;$("bDimV").textContent=b.dim+"%";$("bImgX").hidden=!b.img;
+  }
+}
+function render(){clamp();list();preview();load();save()}
+
+// ---- editor events ----
+$("cat").innerHTML=CATS.map(([n])=>`<option>${n}</option>`).join("");
+for(const f of FF)if(f!=="type"&&f!=="cat")$(f).addEventListener("input",()=>{target()[f]=f==="color"?hex($(f).value):$(f).value;preview();if(f==="topic"||f==="color")list();save()});
+$("cat").addEventListener("change",()=>{const t=target(),k=CATS.find(x=>x[0]===$("cat").value);t.cat=k[0];if(k[0]!=="Custom"){t.color=k[1];t.catname=k[0]}render()});
+$("types").addEventListener("click",e=>{const t=e.target.closest("button")?.dataset.t;if(!t)return;target().type=t;render()});
+$("modes").addEventListener("click",e=>{const m=e.target.closest("button")?.dataset.m;if(!m)return;C().b.mode=m;render()});
+const setSide=s=>{side=s;load();preview()};
+$("sideSeg").addEventListener("click",e=>{const s=e.target.closest("button")?.dataset.s;if(s)setSide(s)});
+$("sideF").onclick=()=>setSide("f");$("sideB").onclick=()=>setSide("b");
+const BF={bTitle:"title",bTag:"tag",bBg:"bg",bInk:"ink"};
+for(const[id,k]of Object.entries(BF))$(id).addEventListener("input",()=>{D().back[k]=k==="bg"||k==="ink"?hex($(id).value):$(id).value;preview();save()});
+for(let i=0;i<4;i++)$("bS"+(i+1)).addEventListener("input",e=>{D().back.s[i]=hex(e.target.value);preview();save()});
+$("bStr").addEventListener("change",e=>{D().back.stripes=e.target.checked;preview();save()});
+$("bDim").addEventListener("input",e=>{D().back.dim=+e.target.value;$("bDimV").textContent=e.target.value+"%";preview();save()});
+$("bImg").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const bm=await createImageBitmap(f),k=Math.min(1,1100/Math.max(bm.width,bm.height));
+    const cv=document.createElement("canvas");cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
+    cv.getContext("2d").drawImage(bm,0,0,cv.width,cv.height);
+    D().back.img=cv.toDataURL("image/jpeg",.85);render();
+  }catch(err){toast("That picture couldn’t be opened.")}
+});
+$("bImgX").onclick=()=>{D().back.img="";render()};
+$("bReset").onclick=()=>{last=snap();D().back=back();render();toast("Back design reset",true)};
+
+// ---- cards ----
+const snap=()=>JSON.parse(JSON.stringify(S));
+$("deck").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.c=+b.dataset.i;render()});
+$("add").onclick=()=>{D().cards.splice(S.c+1,0,card());S.c++;side="f";render();$("topic").focus()};
+$("dup").onclick=()=>{D().cards.splice(S.c+1,0,card(JSON.parse(JSON.stringify(C()))));S.c++;render()};
+const move=d=>{const a=D().cards,j=S.c+d;if(j<0||j>=a.length)return;[a[S.c],a[j]]=[a[j],a[S.c]];S.c=j;render()};
+$("up").onclick=()=>move(-1);$("down").onclick=()=>move(1);
+$("del").onclick=()=>{last=snap();D().cards.splice(S.c,1);render();toast("Card deleted",true)};
+
+// ---- decks ----
+$("deckSel").addEventListener("change",e=>{S.d=+e.target.value;S.c=0;side="f";render()});
+$("deckName").addEventListener("input",e=>{D().name=e.target.value||"Untitled deck";const o=$("deckSel").options[S.d];if(o)o.textContent=`${D().name} (${D().cards.length})`;save()});
+$("deckNew").onclick=()=>{S.decks.push(deckOf({name:"New deck "+(S.decks.length+1),cards:[{}]}));S.d=S.decks.length-1;S.c=0;side="f";render();$("deckName").select()};
+$("deckDup").onclick=()=>{const d=deckOf(JSON.parse(JSON.stringify(D())));d.name=D().name+" copy";S.decks.splice(S.d+1,0,d);S.d++;S.c=0;render()};
+$("deckDel").onclick=()=>{last=snap();const n=D().name;S.decks.splice(S.d,1);if(!S.decks.length)S.decks.push(deckOf({name:"My deck",cards:[{}]}));S.c=0;render();toast(`Deck “${n}” deleted`,true)};
+$("undo").onclick=()=>{if(!last)return;S=last;last=null;S.decks=S.decks.map(d=>({...d}));render();$("toast").style.display="none"};
+let tt;
+function toast(m,undoable){$("tmsg").textContent=m;$("undo").style.display=undoable?"":"none";$("toast").style.display="flex";clearTimeout(tt);tt=setTimeout(()=>$("toast").style.display="none",7000)}
+
+// ---- files ----
+const fname=s=>(s||"card").normalize("NFKD").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,50)||"card";
+const strip=d=>({name:d.name,back:d.back,cards:d.cards.map(({id,...c})=>c)});
+const deckFile=d=>new Blob([JSON.stringify({format:"um-card-deck",version:2,...strip(d)},null,1)],{type:"application/json"});
+let dl;
+async function saveFile(name,blob){
+  try{if(dl===undefined)dl=window.claude?.use?await Promise.race([window.claude.use("downloads"),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){dl=null}
+  if(dl){try{await dl.save({filename:name,data:blob});return}catch(e){toast("The file wasn’t saved.");return}}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+$("exp1").onclick=()=>saveFile(fname(D().name)+".deck.json",deckFile(D()));
+$("expAll").onclick=()=>saveFile("all-decks.json",new Blob([JSON.stringify({format:"um-card-decks",version:2,decks:S.decks.map(strip)},null,1)],{type:"application/json"}));
+$("imp").addEventListener("change",async e=>{
+  const fs=[...e.target.files];e.target.value="";let n=0,bad=0;
+  for(const f of fs){
+    try{
+      const j=JSON.parse(await f.text());
+      const list=Array.isArray(j?.decks)?j.decks:Array.isArray(j)?[{name:f.name.replace(/\.(deck\.)?json$/i,""),cards:j}]:[j];
+      for(const d of list){const x=deckOf(d);if(x.cards.length){S.decks.push(x);n++}else bad++}
+    }catch(err){bad++}
+  }
+  if(n){S.d=S.decks.length-1;S.c=0;side="f";render()}
+  toast(`${n} deck${n===1?"":"s"} imported${bad?`, ${bad} file${bad===1?"":"s"} skipped (not a deck)`:""}.`);
+});
+
+// ---- images ----
+async function shot(c,s){
+  const host=document.createElement("div");host.style.cssText="position:fixed;left:-3000px;top:0";
+  host.innerHTML=sideHTML(c,s);document.body.appendChild(host);
+  const el=host.firstElementChild;el.style.boxShadow="none";el.style.borderRadius="0";
+  await document.fonts.ready;fitText(el);
+  try{return await html2canvas(el,{scale:2,backgroundColor:null,logging:false})}finally{host.remove()}
+}
+const blob=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
+const ready=()=>{if(!window.html2canvas){toast("The image tool didn’t load. Check your connection and reload.");return false}return true};
+$("pngF").onclick=async()=>{if(!ready())return;try{await saveFile(fname(C().topic)+"-front.png",await blob(await shot(C(),"f")))}catch(e){toast("The image wasn’t saved.")}};
+$("pngB").onclick=async()=>{if(!ready())return;try{await saveFile(fname(C().topic)+"-back.png",await blob(await shot(C(),"b")))}catch(e){toast("The image wasn’t saved.")}};
+function sheet(cvs,mirror){
+  const pg=document.createElement("canvas");pg.width=2550;pg.height=3300;
+  const x=pg.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,2550,3300);
+  const ox=225,oy=150;
+  cvs.forEach((cv,i)=>{let col=i%2;if(mirror)col=1-col;x.drawImage(cv,ox+col*1050,oy+Math.floor(i/2)*750,1050,750)});
+  x.strokeStyle="#999";x.lineWidth=2;
+  for(const X of[ox,ox+1050,ox+2100]){x.beginPath();x.moveTo(X,0);x.lineTo(X,oy-10);x.moveTo(X,oy+3010);x.lineTo(X,3300);x.stroke()}
+  for(let r=0;r<=4;r++){const Y=oy+r*750;x.beginPath();x.moveTo(0,Y);x.lineTo(ox-10,Y);x.moveTo(ox+2110,Y);x.lineTo(2550,Y);x.stroke()}
+  return pg;
+}
+$("zip").onclick=async()=>{
+  if(!ready())return;if(!window.JSZip){toast("The ZIP tool didn’t load. Check your connection and reload.");return}
+  const b=$("zip"),t=b.textContent;b.disabled=true;
+  try{
+    const z=new JSZip(),d=D(),cards=d.cards,pad=n=>String(n).padStart(2,"0");
+    const fr=z.folder("cards"),pr=z.folder("print-sheets");let F=[],B=[];
+    for(let i=0;i<cards.length;i++){
+      b.textContent=`Drawing card ${i+1} of ${cards.length}…`;
+      const f=await shot(cards[i],"f"),k=await shot(cards[i],"b"),nm=`${pad(i+1)}-${fname(cards[i].topic)}`;
+      fr.file(nm+"-front.png",await blob(f));fr.file(nm+"-back.png",await blob(k));
+      F.push(f);B.push(k);
+      if(F.length===8||i===cards.length-1){const p=Math.ceil((i+1)/8);b.textContent=`Making print sheet ${p}…`;pr.file(`sheet-${pad(p)}-fronts.png`,await blob(sheet(F,false)));pr.file(`sheet-${pad(p)}-backs.png`,await blob(sheet(B,true)));F=[];B=[]}
+    }
+    z.file(fname(d.name)+".deck.json",deckFile(d));
+    b.textContent="Zipping…";
+    await saveFile(fname(d.name)+".zip",await z.generateAsync({type:"blob"}));
+  }catch(e){toast("The ZIP wasn’t made: "+(e&&e.message||"unknown error"))}
+  b.disabled=false;b.textContent=t;
+};
+
+render();
+document.fonts?.ready.then(preview);
+}
+</script>
+</body>
+</html>
