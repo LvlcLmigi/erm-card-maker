@@ -10,6 +10,6 @@ Live at https://erm.volbeat.vip
 - **Bold**, *italic*, __underline__ and [[hint]] markup in every text field
 - Present mode for projecting cards: answers hidden, animated hint, reveal button, keyboard controls (←/→, H, R, F, Esc)
 - Each back is either a second question or the deck's own editable back design
-- Save single front or back PNGs, or a ZIP of the whole deck with 300 dpi cards, mirrored double-sided print sheets and the deck file
+- Save single front or back PNGs, or a ZIP of the whole deck: rounded and print versions of every card, mirrored double-sided print sheets, Real Life Play cards (host side with answers on the front, shuffled audience side on the back), a standalone presentation HTML file, and the deck file
 
 It's a single static `index.html` served by GitHub Pages.

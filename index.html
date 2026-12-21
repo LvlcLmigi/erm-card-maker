@@ -127,6 +127,9 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
 .card .pic{width:3.4em;height:2.2em;background:center/contain no-repeat;flex:none}
 .card .ar{color:#2fa84f;font-weight:800}
 .card .or{margin:8px 0 0;padding-left:1.5em;display:grid;gap:3px;font-weight:700;font-size:.85em}
+.card .lt{font:700 .85em/1 Oswald,sans-serif;background:#16171c;color:#fff;border-radius:5px;padding:3px 6px;flex:none;margin-right:2px}
+.card .an li .lt{margin-right:6px}
+.card .drw{margin:auto;font:700 40px/1 Oswald,sans-serif;font-style:italic;text-transform:uppercase;color:#d5d6dc}
 .card .shl{font-weight:800;text-transform:uppercase;font-size:11px;margin-right:4px}
 
 .card .ig.noimg{grid-template-columns:minmax(0,1fr)}
@@ -206,7 +209,7 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
     <button id="pngB">Save back PNG</button>
     <button id="zip">Save whole deck as ZIP</button>
   </div>
-  <p class="hint">Each card saves twice: with rounded corners like the preview, and square-cornered for printing. The ZIP holds both sets of every front and back at 300 dpi (3.5 × 2.5 in), US Letter print sheets with backs mirrored for double-sided printing, and the deck file for editing later.</p>
+  <p class="hint">Each card saves twice: with rounded corners like the preview, and square-cornered for printing. The ZIP holds both sets of every front and back at 300 dpi (3.5 × 2.5 in), US Letter print sheets with backs mirrored for double-sided printing, Real Life Play cards (answers on the front, audience version on the back), a presentation file you can open in any browser, and the deck file for editing later.</p>
 
   <div class="panel">
     <h2>Decks</h2>
@@ -348,8 +351,10 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
 const CATS=[["Comics","#e5342b"],["Cartoons","#3bb54a"],["Film","#2b8fe0"],["TV","#14a3a8"],["Sci-fi","#3a63d8"],["Fantasy","#7a4fd0"],["Games","#9b3fc4"],["Anime","#d6336c"],["Horror","#f07d1a"],["Books","#1f4e8c"],["Music","#e64fa0"],["Science","#1aa37a"],["History","#9c6b2f"],["Internet","#00a2c7"],["Sports","#d9a400"],["Custom","#555a66"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LET="ABCDEFGHIJ";
+const keyOf=f=>f.q+"|"+f.ans+"|"+f.pairs.map(p=>p.l.t+p.r.t).join();
 // **bold**, *italic*, __underline__, [[hint]]
-const fmt=(s,hint)=>esc(s).replace(/\[\[([\s\S]+?)\]\]/g,hint==="p"?'<span class="phint">$1</span>':"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/__([\s\S]+?)__/g,"<u>$1</u>").replace(/\*([^*\n]+?)\*/g,"<em>$1</em>");
+const fmt=(s,hint)=>esc(s).replace(/\[\[([\s\S]+?)\]\]/g,hint==="p"?'<span class="phint">$1</span>':hint==="a"?"$1":"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/__([\s\S]+?)__/g,"<u>$1</u>").replace(/\*([^*\n]+?)\*/g,"<em>$1</em>");
 const hasHint=s=>/\[\[[\s\S]+?\]\]/.test(s||"");
 const plain=s=>String(s||"").replace(/\[\[|\]\]|\*\*|__|\*/g,"");
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:"#555a66";
@@ -410,10 +415,22 @@ function gameBody(c){
   if(c.game==="image")return head+`<div class="ig"><div class="im"${c.img?` style="background-image:url(${c.img})"`:""}>${c.img?"":"Add a picture"}</div>${an}</div>`+sh;
   return head+an+sh;
 }
-function faceHTML(c){
+// audience version: what players may see. No answers, no hint highlight, options in the same shuffled order as present mode
+function audBody(c){
+  const lt=(x)=>`<b class="lt">${x}</b>`;
+  if(c.type==="stmt")return `<p class="st">${c.lead?`<strong>${fmt(c.lead)} —</strong> `:""}${fmt(c.stmt,"a")}</p>`;
+  const head=`${c.qtype?`<div class="qt">${fmt(c.qtype)}</div>`:""}<p class="st">${fmt(c.q,"a")}</p>`,key=keyOf(c);
+  if(c.game==="match"){const pm=shuffle(c.pairs.length,key);return head+`<div class="mt">${c.pairs.map((p,i)=>`<div class="mr"><div class="mi">${lt(i+1)}${pitem(p.l)}</div><span></span><div class="mi">${lt(LET[i])}${pitem(c.pairs[pm[i]].r)}</div></div>`).join("")}</div>`}
+  if(c.game==="order"){const it=lines(c.ans,false).slice(0,8),pm=shuffle(it.length,key);return head+`<ul class="an one">${pm.map((i,j)=>`<li>${lt(LET[j])}<span>${fmt(it[i].t)}</span></li>`).join("")}</ul>`}
+  if(c.game==="draw")return head+`<div class="drw">Draw it!</div>`;
+  const an=lines(c.ans).slice(0,c.game==="image"?6:6),opts=`<ul class="an${c.game==="image"?" one":""}">${an.map((a,j)=>`<li>${lt(LET[j])}<span>${fmt(a.t)}</span></li>`).join("")}</ul>`;
+  if(c.game==="image")return head+`<div class="ig${an.length?"":" noimg"}"><div class="im"${c.img?` style="background-image:url(${c.img})"`:""}></div>${an.length?opts:""}</div>`;
+  return head+opts;
+}
+function faceHTML(c,aud){
   const col=hex(c.color);
   const frame=c.type==="shiny"?"linear-gradient(135deg,#f6d46a,#b8861b 45%,#f9e08f 70%,#a87a14)":c.type==="skills"?"#d8322b":"";
-  const body=c.type==="stmt"?`<p class="st">${c.lead?`<strong>${fmt(c.lead)} —</strong> `:""}${fmt(c.stmt)}</p>
+  const body=aud?audBody(c):c.type==="stmt"?`<p class="st">${c.lead?`<strong>${fmt(c.lead)} —</strong> `:""}${fmt(c.stmt)}</p>
     <div class="er"><i>!</i><span>${c.err?fmt(c.err):"Write the error and correction here"}</span></div>
     <div class="ex">${fmt(c.exp)}</div>`:gameBody(c);
   return `<div class="card${frame?" frame":""}" style="${frame?`background:${frame}`:""}"><div class="face">
@@ -585,9 +602,10 @@ $("imp").addEventListener("change",async e=>{
 });
 
 // ---- images ----
-async function shot(c,s,round){
+const shot=(c,s,round)=>shotH(sideHTML(c,s),round);
+async function shotH(html,round){
   const host=document.createElement("div");host.style.cssText="position:fixed;left:-3000px;top:0";
-  host.innerHTML=sideHTML(c,s);document.body.appendChild(host);
+  host.innerHTML=html;document.body.appendChild(host);
   const el=host.firstElementChild;el.style.boxShadow="none";if(!round)el.style.borderRadius="0";
   await document.fonts.ready;fitText(el);
   // the image tool paints a highlight that wraps lines as one box, so highlight word by word
@@ -630,6 +648,20 @@ $("zip").onclick=async()=>{
       F.push(f);B.push(k);
       if(F.length===8||i===cards.length-1){const p=Math.ceil((i+1)/8);b.textContent=`Making print sheet ${p}…`;pr.file(`sheet-${pad(p)}-fronts.png`,await blob(sheet(F,false)));pr.file(`sheet-${pad(p)}-backs.png`,await blob(sheet(B,true)));F=[];B=[]}
     }
+    // Real Life Play: each question becomes a physical card, host side on the front, audience side on the back
+    const faces=[];cards.forEach((c,i)=>{const nm=`${pad(i+1)}-${fname(plain(c.topic))}`;faces.push({f:c,nm});if(c.b.mode==="face")faces.push({f:c.b,nm:`${pad(i+1)}b-${fname(plain(c.b.topic))}`})});
+    const rl=z.folder("real-life-play"),rlr=rl.folder("cards-rounded"),rlp=rl.folder("cards-print"),rls=rl.folder("print-sheets");F=[];B=[];
+    for(let i=0;i<faces.length;i++){
+      b.textContent=`Real Life Play card ${i+1} of ${faces.length}…`;
+      const {f,nm}=faces[i],h=await shotH(faceHTML(f),false),a=await shotH(faceHTML(f,true),false);
+      rlp.file(nm+"-1-host.png",await blob(h));rlp.file(nm+"-2-audience.png",await blob(a));
+      rlr.file(nm+"-1-host.png",await blob(await shotH(faceHTML(f),true)));rlr.file(nm+"-2-audience.png",await blob(await shotH(faceHTML(f,true),true)));
+      F.push(h);B.push(a);
+      if(F.length===8||i===faces.length-1){const p=Math.ceil((i+1)/8);rls.file(`sheet-${pad(p)}-fronts-host.png`,await blob(sheet(F,false)));rls.file(`sheet-${pad(p)}-backs-audience.png`,await blob(sheet(B,true)));F=[];B=[]}
+    }
+    b.textContent="Writing presentation…";
+    z.file(`present-${fname(d.name)}.html`,presentFile(d));
+    z.file("README.txt",zipReadme(d));
     z.file(fname(d.name)+".deck.json",deckFile(d));
     b.textContent="Zipping…";
     await saveFile(fname(d.name)+".zip",await z.generateAsync({type:"blob"}));
@@ -638,7 +670,7 @@ $("zip").onclick=async()=>{
 };
 
 // ---- present mode ----
-const LET="ABCDEFGHIJ";
+
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 function shuffle(n,key){const r=seeded(key),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(n>1&&a.every((v,i)=>v===i))a.push(a.shift());return a}
 function presentHTML(f){
@@ -646,7 +678,7 @@ function presentHTML(f){
   if(f.type==="stmt"){
     body=`<p class="pq">${f.lead?`<strong>${fmt(f.lead)} —</strong> `:""}${fmt(f.stmt,"p")}</p><div class="prev"><div class="per">${fmt(f.err)}</div>${f.exp?`<div class="pex">✓ ${fmt(f.exp)}</div>`:""}</div>`;
   }else{
-    const q=`${f.qtype?`<div class="pqt">${fmt(f.qtype)}</div>`:""}<p class="pq">${fmt(f.q,"p")}</p>`,key=f.q+"|"+f.ans+"|"+f.pairs.map(p=>p.l.t+p.r.t).join();
+    const q=`${f.qtype?`<div class="pqt">${fmt(f.qtype)}</div>`:""}<p class="pq">${fmt(f.q,"p")}</p>`,key=keyOf(f);
     if(f.game==="draw"){
       const fl=featList(f,"pfl");
       body=q+`<div class="prev pdr"><div class="pig${f.img?"":" noimg"}">${f.img?`<div class="pim" style="background-image:url(${f.img})"></div>`:""}${fl}</div></div>`;
@@ -696,6 +728,57 @@ document.addEventListener("keydown",e=>{
   else if(k==="f"||k==="F"){$("pFull").click()}
   else if(k==="Escape"&&!document.fullscreenElement){pClose()}
 });
+
+// ---- standalone presentation file ----
+function presentFile(d){
+  const fns={esc,fmt,hasHint,hex,isImg,lines,feats,featList,pitem,keyOf};
+  const lib=`const LET=${JSON.stringify(LET)};\n`+Object.entries(fns).map(([k,f])=>`const ${k}=${f.toString()};`).join("\n")+"\n"+[seeded,shuffle,presentHTML,pShow].map(f=>f.toString()).join("\n");
+  const slides=[];d.cards.forEach(c=>{const s=({id,b,...x})=>x;slides.push({f:s(c)});if(c.b.mode==="face")slides.push({f:s(c.b)})});
+  const data=JSON.stringify(slides).replace(/</g,"\\u003c");
+  const css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+  const bar=$("pres").querySelector(".pbar").outerHTML.replace(/<button id="pExit">[\s\S]*?<\/button>/,"");
+  const ctl=`const $=id=>document.getElementById(id);const P={slides:${data},i:0};
+${lib}
+const pGo=d=>{const j=P.i+d;if(j>=0&&j<P.slides.length){P.i=j;pShow()}};
+const pHint=()=>{if($("pHint").disabled)return;const on=$("pres").classList.toggle("p-hint");$("pHint").textContent=on?"Hide hint":"Hint"};
+const pRev=()=>{if($("pRev").disabled)return;const on=$("pres").classList.toggle("p-rev");$("pRev").textContent=on?"Hide answer":"Reveal answer"};
+$("pPrev").onclick=()=>pGo(-1);$("pNext").onclick=()=>pGo(1);$("pHint").onclick=pHint;$("pRev").onclick=pRev;
+$("pFull").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener("fullscreenchange",()=>{$("pFull").textContent=document.fullscreenElement?"Leave full screen":"Full screen"});
+document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+ if(k==="ArrowRight"||k==="PageDown"){e.preventDefault();pGo(1)}else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();pGo(-1)}
+ else if(k==="h"||k==="H")pHint();else if(k==="r"||k==="R"||(k===" "&&e.target.tagName!=="BUTTON")){e.preventDefault();pRev()}else if(k==="f"||k==="F")$("pFull").click()});
+if(P.slides.length)pShow();`;
+  return new Blob([`<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(d.name)}: presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;0,6..12,800;1,6..12,400&display=swap" rel="stylesheet">
+<style>${css}
+body{background:#101116;overflow:hidden}#pres{display:grid}</style></head>
+<body><div id="pres" class="on"><div class="pstage" id="pstage"></div>${bar}</div>
+<script>{${ctl.replace(/<\/script/gi,"<\\/script")}}<\/script></body></html>`],{type:"text/html"});
+}
+function zipReadme(d){return `${d.name}
+
+cards-rounded/      Every card front and back with rounded corners, as in the editor.
+cards-print/        The same cards with square corners, for printing.
+print-sheets/       US Letter sheets, 8 cards each, at 300 dpi. Print the fronts sheet, then the backs sheet on the
+                    other side of the same paper (flip on the long edge). Cut along the marks.
+
+real-life-play/     Cards for playing at the table. Every question (front and back questions alike) is its own card:
+                    the host side (with answers) is printed on the front, and the audience side (no answers, options
+                    shuffled and lettered the same way as in present mode) on the back. Hold the host side towards you.
+  cards-rounded/    Both sides of each card with rounded corners.
+  cards-print/      Both sides of each card with square corners.
+  print-sheets/     Double-sided sheets: fronts-host, then backs-audience on the reverse (flip on the long edge).
+
+present-${fname(d.name)}.html
+                    Open in a web browser to present this deck on a screen or projector, even offline (fonts need
+                    internet, everything else is built in). Keys: left/right move, H hint, R or Space reveal, F full screen.
+
+${fname(d.name)}.deck.json
+                    The deck file. Load it back into the card maker with "Import deck file" to keep editing.
+`}
 
 render();
 document.fonts?.ready.then(preview);
