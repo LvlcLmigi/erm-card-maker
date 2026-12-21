@@ -129,6 +129,20 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
 .card .or{margin:8px 0 0;padding-left:1.5em;display:grid;gap:3px;font-weight:700;font-size:.85em}
 .card .shl{font-weight:800;text-transform:uppercase;font-size:11px;margin-right:4px}
 
+.card .ig.noimg{grid-template-columns:minmax(0,1fr)}
+.card .fl{list-style:none;margin:0;padding:0;display:grid;gap:3px;align-content:start;font-size:.8em;font-weight:700}
+.card .fl li{display:flex;gap:8px;align-items:center;border-bottom:1px dashed #d9d9df;padding:2px 0}
+.card .fl li span{flex:1}
+.card .fl .tot{border:0;color:#6b6e78}
+.card .pt,.pfl .pt{background:#2fa84f;color:#fff;border-radius:999px;padding:0 .55em;font:700 .9em/1.6 Oswald,sans-serif;flex:none}
+.pig.noimg{grid-template-columns:minmax(0,1fr)}
+.pdr .pim{min-height:46vh}
+.pfl{list-style:none;margin:0;padding:0;display:grid;gap:.35em;align-content:start;font-weight:700;font-size:.8em}
+.pfl li{display:flex;gap:.5em;align-items:center;border:3px solid #e3e3e8;border-radius:14px;padding:.3em .6em;opacity:0;transform:translateX(18px);transition:opacity .45s,transform .45s}
+.p-rev .pfl li{opacity:1;transform:none}
+.pfl li span{flex:1}
+.pfl .tot{border-color:transparent;color:#6b6e78}
+@media(prefers-reduced-motion:reduce){.pfl li{transition:none}}
 /* ---- present mode ---- */
 #pres{position:fixed;inset:0;z-index:50;background:#101116;color:#16171c;display:none;grid-template-rows:minmax(0,1fr) auto}
 #pres.on{display:grid}
@@ -264,13 +278,13 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
     </div>
     <div class="only-shiny">
       <label>Game</label>
-      <div class="seg" id="games"><button data-g="choice">Multiple choice</button><button data-g="match">Matching</button><button data-g="image">Identify the picture</button><button data-g="order">Put in order</button></div>
+      <div class="seg" id="games"><button data-g="choice">Multiple choice</button><button data-g="match">Matching</button><button data-g="image">Identify the picture</button><button data-g="order">Put in order</button><button data-g="draw">Drawing contest</button></div>
       <label for="qtype">Question type <small>small label above the question</small></label>
       <input id="qtype" maxlength="40" placeholder="e.g. Odd one out, Two of a kind">
       <label for="q">Question <small>read aloud, [[hint]] optional</small></label>
       <textarea id="q" rows="3"></textarea>
       <div id="gImgBox">
-        <label>Picture to identify</label>
+        <label id="gImgLbl">Picture to identify</label>
         <div class="bar" style="margin-top:0"><span class="btn file">Choose picture<input type="file" id="gImg" accept="image/*" aria-label="Choose picture to identify"></span><button id="gImgX">Remove picture</button></div>
       </div>
       <div id="ansBox">
@@ -342,7 +356,10 @@ const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:"#555a66";
 const isImg=v=>typeof v==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v);
 const uid=()=>Math.random().toString(36).slice(2,9);
 const TXT=["topic","catname","lead","stmt","err","exp","qtype","q","ans","shh"];
-const GAMES={choice:"Multiple choice",match:"Matching",image:"Identify the picture",order:"Put in order"};
+const GAMES={choice:"Multiple choice",match:"Matching",image:"Identify the picture",order:"Put in order",draw:"Drawing contest"};
+// drawing features: one per line, optional "(2)" or "(2 pts)" at the end, 1 point by default
+const feats=s=>lines(s,false).slice(0,10).map(a=>{const m=a.t.match(/\s*\((\d{1,2})\s*(?:pts?|points?)?\)\s*$/i);return{t:m?a.t.slice(0,m.index):a.t,pts:m?+m[1]:1}});
+const featList=(f,cls)=>{const fs=feats(f.ans),tot=fs.reduce((a,b)=>a+b.pts,0);return fs.length?`<ul class="${cls}">${fs.map((x,i)=>`<li style="transition-delay:${(.15+i*.12).toFixed(2)}s"><span>${fmt(x.t)}</span><b class="pt">+${x.pts}</b></li>`).join("")}<li class="tot" style="transition-delay:${(.15+fs.length*.12).toFixed(2)}s"><span>Total</span><b class="pt">${tot}</b></li></ul>`:""};
 const side1=o=>({t:String(o?.t??"").slice(0,200),img:isImg(o?.img)?o.img:""});
 const face=o=>{
   const f={type:"stmt",topic:"",cat:"Comics",catname:"Comics",color:"#e5342b",lead:"",stmt:"",err:"",exp:"",qtype:"",q:"",ans:"",shh:"",game:"choice",img:"",pairs:[]};
@@ -387,6 +404,7 @@ function gameBody(c){
   const head=`${c.qtype?`<div class="qt">${fmt(c.qtype)}</div>`:""}<p class="st">${fmt(c.q)}</p>`;
   const sh=`<div class="sh">${c.shh?`<span class="shl">Shh</span>${fmt(c.shh)}`:""}</div>`;
   if(c.game==="match")return head+`<div class="mt">${c.pairs.map(p=>`<div class="mr"><div class="mi">${pitem(p.l)}</div><span class="ar">↔</span><div class="mi">${pitem(p.r)}</div></div>`).join("")}</div>`+sh;
+  if(c.game==="draw")return head+`<div class="ig${c.img?"":" noimg"}">${c.img?`<div class="im" style="background-image:url(${c.img})"></div>`:""}${featList(c,"fl")}</div>`+sh;
   if(c.game==="order")return head+`<ol class="or">${lines(c.ans,false).slice(0,8).map(a=>`<li>${fmt(a.t)}</li>`).join("")}</ol>`+sh;
   const an=`<ul class="an${c.game==="image"?" one":""}">${lines(c.ans).slice(0,6).map(a=>`<li${a.ok?' class="ok"':""}><span>${fmt(a.t)}</span></li>`).join("")}</ul>`;
   if(c.game==="image")return head+`<div class="ig"><div class="im"${c.img?` style="background-image:url(${c.img})"`:""}>${c.img?"":"Add a picture"}</div>${an}</div>`+sh;
@@ -445,9 +463,9 @@ function load(){
   if(!design){
     for(const f of[...TXT,"color"])$(f).value=t[f]??"";
     document.querySelectorAll("#games button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===t.game));
-    $("ansBox").hidden=t.game==="match";$("pairBox").hidden=t.game!=="match";$("gImgBox").hidden=t.game!=="image";$("gImgX").hidden=!t.img;
-    $("ansLbl").innerHTML=t.game==="order"?'Items <small>one per line, in the correct order</small>':'Answers <small>one per line, start the right one(s) with *</small>';
-    $("ansHint").textContent=t.game==="order"?"The card lists them in order. When presenting, they’re shuffled and Reveal shows each one’s place.":t.game==="image"?"Players name what’s in the picture. Leave answers empty for an open answer, or add options.":"";
+    $("ansBox").hidden=t.game==="match";$("pairBox").hidden=t.game!=="match";$("gImgBox").hidden=t.game!=="image"&&t.game!=="draw";$("gImgLbl").textContent=t.game==="draw"?"Example drawing (shown on Reveal)":"Picture to identify";$("gImgX").hidden=!t.img;
+    $("ansLbl").innerHTML=t.game==="draw"?'Features to score <small>one per line, add (2) at the end for 2 points</small>':t.game==="order"?'Items <small>one per line, in the correct order</small>':'Answers <small>one per line, start the right one(s) with *</small>';
+    $("ansHint").textContent=t.game==="draw"?"Ask players to draw something in the question. When presenting, only the question shows; Reveal brings in the example picture and the scoring features with their points and a total.":t.game==="order"?"The card lists them in order. When presenting, they’re shuffled and Reveal shows each one’s place.":t.game==="image"?"Players name what’s in the picture. Leave answers empty for an open answer, or add options.":"";
     pairsUI();
     $("cat").value=CATS.some(x=>x[0]===t.cat)?t.cat:"Custom";
     document.querySelectorAll("#types button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t.type));
@@ -629,7 +647,10 @@ function presentHTML(f){
     body=`<p class="pq">${f.lead?`<strong>${fmt(f.lead)} —</strong> `:""}${fmt(f.stmt,"p")}</p><div class="prev"><div class="per">${fmt(f.err)}</div>${f.exp?`<div class="pex">✓ ${fmt(f.exp)}</div>`:""}</div>`;
   }else{
     const q=`${f.qtype?`<div class="pqt">${fmt(f.qtype)}</div>`:""}<p class="pq">${fmt(f.q,"p")}</p>`,key=f.q+"|"+f.ans+"|"+f.pairs.map(p=>p.l.t+p.r.t).join();
-    if(f.game==="match"){
+    if(f.game==="draw"){
+      const fl=featList(f,"pfl");
+      body=q+`<div class="prev pdr"><div class="pig${f.img?"":" noimg"}">${f.img?`<div class="pim" style="background-image:url(${f.img})"></div>`:""}${fl}</div></div>`;
+    }else if(f.game==="match"){
       const pm=shuffle(f.pairs.length,key);
       body=q+`<div class="pm"><ol class="pl">${f.pairs.map((p,i)=>`<li><span class="pn">${i+1}</span><div class="pc">${pitem(p.l)}</div><span class="pb">${LET[pm.indexOf(i)]}</span></li>`).join("")}</ol><ol class="pl">${pm.map((pi,j)=>`<li><span class="pn">${LET[j]}</span><div class="pc">${pitem(f.pairs[pi].r)}</div></li>`).join("")}</ol></div>`;
     }else if(f.game==="order"){
@@ -648,7 +669,7 @@ function pShow(){
   pr.classList.remove("p-hint","p-rev");
   $("pstage").innerHTML=presentHTML(f);
   $("pHint").disabled=!hasHint(f.type==="stmt"?f.stmt:f.q);$("pHint").textContent="Hint";$("pRev").textContent="Reveal answer";
-  $("pRev").disabled=f.type!=="stmt"&&f.game==="image"&&!lines(f.ans).some(a=>a.ok);
+  $("pRev").disabled=f.type!=="stmt"&&(f.game==="image"&&!lines(f.ans).some(a=>a.ok)||f.game==="draw"&&!f.img&&!feats(f.ans).length);
   $("pCount").textContent=`${P.i+1} / ${P.slides.length}`;
   $("pPrev").disabled=P.i===0;$("pNext").disabled=P.i===P.slides.length-1;
 }
