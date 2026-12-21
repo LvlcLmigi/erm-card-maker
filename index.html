@@ -155,13 +155,12 @@ input[type=color]{padding:3px;cursor:pointer}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--ink)}
 input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--ink)}
 textarea{min-height:92px;resize:vertical;line-height:1.45}
-.hint{font-size:13px;line-height:1.45;color:var(--mute);margin:6px 0 0}
 .bar{display:flex;flex-wrap:wrap;gap:8px}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .file:focus-within{outline:3px solid #2b7de0;outline-offset:2px}
 
-.sides,.notes{--w:max(330px,min(580px,calc((100dvh - 270px)*.7)))}
+.sides{--w:max(330px,min(580px,calc((100dvh - 200px)*.7)))}
 
 /* top band, built like a card header */
 .top{background:#ffcf1f;color:#16171c;display:flex;align-items:center;gap:10px;padding:0 16px 0 0;min-height:60px;position:relative;z-index:5}
@@ -184,7 +183,6 @@ textarea{min-height:92px;resize:vertical;line-height:1.45}
 .drop .acts{margin:10px -14px 0;border-top:1px solid var(--line);padding-top:6px}
 .drop .acts>*{display:flex;width:100%;justify-content:flex-start;border:0;border-radius:0;background:none;padding:0 14px;font-weight:600}
 .drop .acts>:hover{background:var(--soft)}
-.drop .hint{border-top:1px solid var(--line);margin:6px -14px 0;padding:12px 14px 0}
 
 /* workspace */
 main{display:grid;grid-template-columns:264px minmax(0,1fr) 420px}
@@ -207,7 +205,6 @@ main{display:grid;grid-template-columns:264px minmax(0,1fr) 420px}
 .bk2{font-weight:400}
 .ty{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:1px}
 .deck [aria-current=true] .ty{color:#3f3a1c}
-.sample{font-size:13px;color:var(--mute);margin:0;padding:12px;border-top:1px solid var(--line)}
 
 .table{display:flex;flex-direction:column;align-items:center;padding:14px 24px 20px}
 .sides{display:grid;gap:12px;width:100%;max-width:var(--w);margin-block:auto}
@@ -218,9 +215,6 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
 .side[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:4px}
 .side[aria-pressed=true]:focus-visible{outline-color:#2b7de0}
 .fit{display:block;width:100%;aspect-ratio:7/5;position:relative}
-.notes{width:100%;max-width:var(--w);font-size:13px;line-height:1.45;color:var(--mute);margin-top:18px}
-.notes summary{cursor:pointer;font-weight:700;width:max-content;padding:4px 0}
-.notes p{margin:4px 0 0}
 
 /* editor */
 #ed{background:var(--panel);border-left:1px solid var(--line);padding:0 20px 28px}
@@ -276,9 +270,9 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
  #add{width:auto}.mv{margin:0;gap:4px}
  .deck{display:flex;padding:8px 8px 10px;flex:none}
  .deck button{flex:none;width:104px;flex-direction:column;align-items:stretch;gap:6px;padding:8px}
- .tx{width:88px}.sample{padding:8px 16px}
+ .tx{width:88px}
  .sides{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;max-width:1000px}
- .table{padding-inline:16px}.notes{max-width:1000px}
+ .table{padding-inline:16px}
  #ed{border:0;border-top:1px solid var(--line)}
  #ed>*{max-width:680px;margin-inline:auto}
  #ed .edtop{max-width:none;margin-inline:-20px}
@@ -315,7 +309,6 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
         <button id="expAll" data-close>Export all decks</button>
         <button id="deckDel" class="danger" data-close>Delete deck</button>
       </div>
-      <p class="hint">Decks save in this browser automatically. Export one as a .json file to share it or move it to another computer. Importing adds it as a new deck.</p>
     </div>
   </details>
   <span class="sp"></span>
@@ -330,7 +323,6 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
     <div class="mv"><button class="lk" id="up" aria-label="Move card up">Up</button><button class="lk" id="down" aria-label="Move card down">Down</button><button class="lk" id="dup">Duplicate</button><button class="lk danger" id="del">Delete</button></div>
   </header>
   <div class="deck" id="deck"></div>
-  <p class="sample" id="samp">The starter deck’s cards are examples to show the format. Edit or delete them.</p>
 </section>
 
 <section class="table" aria-label="Card preview">
@@ -339,11 +331,6 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
       <button class="side" id="sideF" aria-pressed="true" aria-label="Edit front"><span class="fit" id="fitF"></span></button></figure>
     <figure><div class="cap"><span>Back</span><button class="lk" id="pngB" aria-label="Save back PNG">Save PNG</button></div>
       <button class="side" id="sideB" aria-pressed="false" aria-label="Edit back"><span class="fit" id="fitB"></span></button></figure>
-  </div>
-  <div class="notes">
-    <details><summary>What gets saved</summary>
-    <p>Each card saves twice: with rounded corners like the preview, and square-cornered for printing. The ZIP holds both sets of every front and back at 300 dpi (3.5 × 2.5 in), US Letter print sheets with backs mirrored for double-sided printing, Real Life Play cards (answers on the front, audience version on the back), a presentation file you can open in any browser, and the deck file for editing later.</p></details>
-    <p>A fan-made tool. Not affiliated with the game’s publishers.</p>
   </div>
 </section>
 
@@ -361,7 +348,6 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
   <div id="backMode">
     <div class="lab">This card’s back</div>
     <div class="seg" id="modes"><button data-m="design">Deck back design</button><button data-m="face">Another question</button></div>
-    <p class="hint">Like the real cards, a back can hold a second question. Or use the deck’s back design, which you edit below and which every card using it shares.</p>
   </div>
 
   <div class="only-face" id="faceEd">
@@ -372,26 +358,25 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
     <label for="topic">Topic</label><input id="topic" maxlength="50">
     <div class="rw c3">
       <div><label for="cat">Category</label><select id="cat"></select></div>
-      <div><label for="catname">Label <small>on card</small></label><input id="catname" maxlength="24"></div>
+      <div><label for="catname">Card label</label><input id="catname" maxlength="24"></div>
       <div><label for="color">Colour</label><input id="color" type="color"></div>
     </div>
     <div class="only-stmt">
-      <label for="lead">Source line <small>bold, before the dash, e.g. “1982 Film”</small></label>
+      <label for="lead">Source line</label>
       <input id="lead" maxlength="50">
-      <label for="stmt">Statement <small>put the hint in [[double brackets]]</small></label>
+      <label for="stmt">Statement</label>
       <textarea id="stmt" rows="4"></textarea>
-      <p class="hint">The host reads this aloud. The [[highlighted]] part is the hint they can repeat when players are stuck.</p>
-      <label for="err">Error and correction <small>green strip, not read aloud</small></label>
+      <label for="err">Error and correction</label>
       <input id="err" maxlength="110">
-      <label for="exp">Extra detail <small>optional ✓ line</small></label>
+      <label for="exp">Extra detail</label>
       <input id="exp" maxlength="170">
     </div>
     <div class="only-shiny">
       <div class="lab">Game</div>
       <div class="seg" id="games"><button data-g="choice">Multiple choice</button><button data-g="match">Matching</button><button data-g="image">Identify the picture</button><button data-g="order">Put in order</button><button data-g="draw">Drawing contest</button></div>
-      <label for="qtype">Question type <small>small label above the question</small></label>
+      <label for="qtype">Question type</label>
       <input id="qtype" maxlength="40" placeholder="e.g. Odd one out, Two of a kind">
-      <label for="q">Question <small>read aloud, [[hint]] optional</small></label>
+      <label for="q">Question</label>
       <textarea id="q" rows="3"></textarea>
       <div id="gImgBox">
         <label id="gImgLbl">Picture to identify</label>
@@ -400,16 +385,14 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
       <div id="ansBox">
         <label for="ans" id="ansLbl">Answers</label>
         <textarea id="ans" rows="4"></textarea>
-        <p class="hint" id="ansHint"></p>
       </div>
       <div id="pairBox">
-        <label>Matching pairs <small>each side can be words, a picture, or both</small></label>
+        <label>Matching pairs</label>
         <div id="pairs"></div>
         <button id="pairAdd" style="margin-top:8px">Add pair</button>
         <input type="file" id="pairPic" accept="image/*" hidden>
-        <p class="hint">The card shows the right answers. When presenting, the right-hand column is shuffled and lettered, and Reveal shows which letter goes with each number.</p>
       </div>
-      <label for="shh">Shh note <small>grey, for the host only</small></label>
+      <label for="shh">Shh note</label>
       <input id="shh" maxlength="170">
     </div>
   </div>
@@ -417,7 +400,7 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
   <div class="only-design" id="designEd">
     
     <label for="bTitle">Title</label><input id="bTitle" maxlength="50">
-    <label for="bTag">Tagline <small>optional</small></label><input id="bTag" maxlength="60">
+    <label for="bTag">Tagline</label><input id="bTag" maxlength="60">
     <div class="rw">
       <div><label for="bBg">Background</label><input id="bBg" type="color"></div>
       <div><label for="bInk">Title colour</label><input id="bInk" type="color"></div>
@@ -426,13 +409,12 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
     <div class="row4">
       <input id="bS1" type="color" aria-label="Stripe 1 colour"><input id="bS2" type="color" aria-label="Stripe 2 colour"><input id="bS3" type="color" aria-label="Stripe 3 colour"><input id="bS4" type="color" aria-label="Stripe 4 colour">
     </div>
-    <label>Background picture <small>optional, covers the card</small></label>
+    <label>Background picture</label>
     <div class="bar" style="margin-top:0"><span class="btn file">Choose picture<input type="file" id="bImg" accept="image/*" aria-label="Choose background picture"></span><button id="bImgX">Remove picture</button></div>
     <label for="bDim">Darken picture <small id="bDimV"></small></label>
     <input id="bDim" type="range" min="0" max="80" step="5">
     <button id="bReset" style="margin-top:12px">Reset back design</button>
   </div>
-  <p class="hint" style="margin-top:20px">Select text in any box to format it, or type **bold**, *italic*, __underline__ and [[hint]].</p>
 </section>
 </main>
 
@@ -587,7 +569,6 @@ function list(){
   if(R.top<B.top||R.bottom>B.bottom)box.scrollTop+=R.top-B.top-B.height/2+R.height/2;
   if(R.left<B.left||R.right>B.right)box.scrollLeft+=R.left-B.left-B.width/2+R.width/2;
   if(had)cur.focus({preventScroll:true});
-  $("samp").hidden=D().name!=="Starter deck";
 }
 const target=()=>side==="f"?C():C().b;
 function load(){
@@ -602,9 +583,9 @@ function load(){
   if(!design){
     for(const f of[...TXT,"color"])$(f).value=t[f]??"";
     document.querySelectorAll("#games button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===t.game));
-    $("ansBox").hidden=t.game==="match";$("pairBox").hidden=t.game!=="match";$("gImgBox").hidden=t.game!=="image"&&t.game!=="draw";$("gImgLbl").textContent=t.game==="draw"?"Example drawing (shown on Reveal)":"Picture to identify";$("gImgX").hidden=!t.img;
-    $("ansLbl").innerHTML=t.game==="draw"?'Features to score <small>one per line, add (2) at the end for 2 points</small>':t.game==="order"?'Items <small>one per line, in the correct order</small>':'Answers <small>one per line, start the right one(s) with *</small>';
-    $("ansHint").textContent=t.game==="draw"?"Ask players to draw something in the question. When presenting, only the question shows; Reveal brings in the example picture and the scoring features with their points and a total.":t.game==="order"?"The card lists them in order. When presenting, they’re shuffled and Reveal shows each one’s place.":t.game==="image"?"Players name what’s in the picture. Leave answers empty for an open answer, or add options.":"";
+    $("ansBox").hidden=t.game==="match";$("pairBox").hidden=t.game!=="match";$("gImgBox").hidden=t.game!=="image"&&t.game!=="draw";$("gImgLbl").textContent=t.game==="draw"?"Example drawing":"Picture to identify";$("gImgX").hidden=!t.img;
+    $("ansLbl").textContent=t.game==="draw"?"Features to score":t.game==="order"?"Items in the correct order":"Answers";
+    $("ans").placeholder=t.game==="draw"?"Big round ears\nLong tail (2)":t.game==="order"?"First\nSecond\nThird":"Wrong answer\n*Right answer";
     pairsUI();
     $("cat").value=CATS.some(x=>x[0]===t.cat)?t.cat:"Custom";
     document.querySelectorAll("#types button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t.type));
