@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Um, Actually card maker</title>
-<meta name="claude:search" content="A fan card maker for writing custom trivia correction cards for a nerdy-corrections party game. You keep several decks, write statement cards with a highlighted hint and a correction, or gold and red bordered question cards, and design a card back. Decks import and export as files, and cards save as PNGs, a ZIP of the whole deck, or print sheets. Similar to a card generator or trivia card template.">
+<meta name="claude:search" content="A fan card maker for writing custom trivia correction cards for a nerdy-corrections party game. You keep several decks, write statement cards with a highlighted hint and a correction, or question cards with multiple choice, matching, picture and ordering games, with bold, italic and underline. A present mode projects each card full screen with hint and reveal buttons. Decks import and export as files, and cards save as PNGs, a ZIP, or print sheets.">
 <meta name="description" content="Make, print and share custom cards for Um, Actually style trivia correction games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,700;0,6..12,800;1,6..12,400&display=swap" rel="stylesheet">
@@ -60,6 +60,7 @@ textarea{min-height:90px;resize:vertical}
 .dk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17181d;color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;max-width:calc(100% - 32px)}
 .toast button{min-height:36px;background:var(--acc);color:#111;border:0}
+[hidden]{display:none!important}
 .only-shiny,.only-stmt,.only-face,.only-design{display:none}
 .t-stmt .only-stmt,.t-shiny .only-shiny,.m-face .only-face,.m-design .only-design{display:block}
 .sample{font-size:13px;color:var(--mute);margin:6px 0 0}
@@ -103,6 +104,76 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
 .card.bk .tt{position:relative;font:700 56px/1 Oswald,sans-serif;font-style:italic;text-transform:uppercase;padding:0 24px;transform:rotate(-6deg);text-shadow:0 3px 0 rgba(0,0,0,.25)}
 .card.bk .tg{position:relative;font:800 16px/1.2 "Nunito Sans",sans-serif;margin-top:14px;padding:6px 16px;border-radius:999px;transform:rotate(-6deg)}
 .card.bk .tg:empty{display:none}
+
+.fmt{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;position:sticky;top:0;background:var(--panel);z-index:2;padding:6px 0}
+.fmt span{font-size:13px;color:var(--mute);margin-right:4px}
+.fmt button{min-width:44px;padding:0 10px}
+#games button{flex:1 1 40%}
+.pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:6px}
+.pr .n{font:700 14px/1 Oswald,sans-serif;color:var(--mute);width:18px}
+.pr .cell{display:flex;gap:4px;align-items:center}
+.pr .pic{width:44px;height:44px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg) center/contain no-repeat;flex:none;padding:0;font-size:12px;font-weight:700}
+.pr .x{min-width:44px;padding:0}
+@media(max-width:480px){.pr{grid-template-columns:auto minmax(0,1fr) auto}.pr .ar{display:none}.pr .cell+.cell{grid-column:2}}
+.card mark{background:#ffe14d;color:#16171c;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.card .bd{font-size:17px}
+.card .an li span{flex:1}
+.card .an.one{grid-template-columns:1fr;margin:0;align-content:start}
+.card .ig{flex:1 1 0;min-height:0;display:grid;grid-template-columns:44% minmax(0,1fr);gap:12px;margin:8px 0 4px}
+.card .im{background:#f1f1f4 center/contain no-repeat;border-radius:10px;min-height:90px;display:flex;align-items:center;justify-content:center;color:#888;font-size:13px}
+.card .mt{display:grid;gap:5px;margin-top:8px}
+.card .mr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.card .mi{border:2px solid #e3e3e8;border-radius:10px;padding:3px 8px;font-weight:700;font-size:.8em;display:flex;align-items:center;gap:8px;min-height:2.1em;line-height:1.2}
+.card .pic{width:3.4em;height:2.2em;background:center/contain no-repeat;flex:none}
+.card .ar{color:#2fa84f;font-weight:800}
+.card .or{margin:8px 0 0;padding-left:1.5em;display:grid;gap:3px;font-weight:700;font-size:.85em}
+.card .shl{font-weight:800;text-transform:uppercase;font-size:11px;margin-right:4px}
+
+/* ---- present mode ---- */
+#pres{position:fixed;inset:0;z-index:50;background:#101116;color:#16171c;display:none;grid-template-rows:minmax(0,1fr) auto}
+#pres.on{display:grid}
+.pstage{display:flex;align-items:center;justify-content:center;padding:5vh 5vw 3vh;min-height:0}
+.pwrap{position:relative;width:min(100%,1500px);max-height:100%;display:flex}
+.pframe,.pframe::before{position:absolute;border-radius:36px;pointer-events:none}
+.pframe{inset:-16px;border:8px solid var(--c);box-shadow:0 0 70px color-mix(in srgb,var(--c) 45%,transparent);animation:sway 7s ease-in-out infinite alternate}
+.pframe::before{content:"";inset:-14px;border:2px solid rgba(255,255,255,.18);animation:sway 9s ease-in-out -3s infinite alternate-reverse}
+@keyframes sway{0%{transform:rotate(-.35deg) translateY(-4px)}100%{transform:rotate(.35deg) translateY(4px)}}
+.ppanel{position:relative;background:#fff;border-radius:26px;overflow:auto;width:100%;max-height:calc(100vh - 150px);display:flex;flex-direction:column}
+.phd{min-height:clamp(56px,9vh,96px);background:var(--c);display:flex;align-items:center;justify-content:space-between;gap:16px;padding-right:22px;flex:none}
+.phd .tp{height:clamp(44px,7vh,76px);display:flex;align-items:center;padding:0 3vw 0 2.6vw;background:#16171c;transform:skewX(-14deg);margin-left:-12px}
+.phd .tp span{transform:skewX(14deg);font:700 clamp(24px,3.6vw,58px)/1 Oswald,sans-serif;font-style:italic;text-transform:uppercase;color:#fff;white-space:nowrap}
+.phd .ct{background:#fff;font:700 clamp(14px,1.6vw,24px)/1 Oswald,sans-serif;text-transform:uppercase;padding:.45em .9em;border-radius:999px;display:flex;gap:.4em;align-items:center;white-space:nowrap}
+.phd .ct b{width:.6em;height:.6em;border-radius:50%;display:block}
+.pbd{padding:clamp(18px,3vw,52px);font-size:clamp(20px,2.6vw,42px);line-height:1.4;display:flex;flex-direction:column;gap:.6em;flex:1}
+.pq{margin:0}
+.pqt{font:700 .55em/1 Oswald,sans-serif;text-transform:uppercase;color:#6b6e78}
+.pbd .phint{background:linear-gradient(#ffe14d,#ffe14d) no-repeat 0 0/0% 100%;transition:background-size 1.3s cubic-bezier(.65,0,.3,1);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .08em;border-radius:.12em}
+.p-hint .pbd .phint{background-size:100% 100%}
+.prev{margin-top:auto;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.p-rev .prev{opacity:1;transform:none}
+.per{background:#2fa84f;color:#fff;border-radius:999px;padding:.35em .9em;font-weight:800;font-size:.8em;line-height:1.25}
+.pex{color:#1f8a3f;font-size:.6em;margin-top:.45em;padding-left:.6em}
+.pa,.pl{list-style:none;margin:0;padding:0;display:grid;gap:.4em .8em}
+.pa{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pa.one{grid-template-columns:minmax(0,1fr);align-content:start}
+.pa li,.pl li{border:3px solid #e3e3e8;border-radius:14px;padding:.3em .55em;display:flex;align-items:center;gap:.5em;font-weight:700;font-size:.8em;line-height:1.25;transition:background .4s,border-color .4s,opacity .4s,color .4s}
+.pn{font:700 .85em/1 Oswald,sans-serif;background:#16171c;color:#fff;border-radius:8px;padding:.28em .5em;flex:none}
+.pc{flex:1;display:flex;align-items:center;gap:.5em;min-width:0}
+.p-rev .pa li.ok{background:#2fa84f;border-color:#2fa84f;color:#fff}
+.p-rev .pa li:not(.ok){opacity:.35}
+.pm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2em}
+.pb{opacity:0;transform:scale(.5);transition:opacity .4s,transform .4s;background:#2fa84f;color:#fff;border-radius:999px;font:700 .85em/1 Oswald,sans-serif;padding:.3em .65em;flex:none}
+.p-rev .pb{opacity:1;transform:none}
+.pc .pic{width:4.2em;height:2.8em;background:center/contain no-repeat;flex:none}
+.pig{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1em}
+.pim{background:#f1f1f4 center/contain no-repeat;border-radius:16px;min-height:42vh}
+.pbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px 16px 16px}
+.pbar button{background:#23252d;color:#fff;border-color:#3a3d47}
+.pbar button.pri{background:var(--acc);color:#17181d;border-color:var(--acc)}
+.pbar button:disabled{opacity:.35;cursor:default}
+#pCount{color:#9a9daa;font-size:14px;min-width:64px;text-align:center}
+@media(max-width:700px){.pm,.pig{grid-template-columns:minmax(0,1fr)}.pa{grid-template-columns:minmax(0,1fr)}.pim{min-height:28vh}}
+@media(prefers-reduced-motion:reduce){.pframe,.pframe::before{animation:none}.pbd .phint,.prev,.pb,.pa li{transition:none}}
 </style>
 </head>
 <body>
@@ -116,7 +187,8 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
     <button class="side" id="sideB" aria-pressed="false"><span class="lb">Back</span><span class="fit" id="fitB" style="display:block"></span></button>
   </div>
   <div class="bar">
-    <button class="pri" id="pngF">Save front PNG</button>
+    <button class="pri" id="present">Present deck</button>
+    <button id="pngF">Save front PNG</button>
     <button id="pngB">Save back PNG</button>
     <button id="zip">Save whole deck as ZIP</button>
   </div>
@@ -151,6 +223,14 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
 <section class="panel" id="ed" aria-label="Card editor">
   <h2 id="edh">Edit front</h2>
   <div class="seg" id="sideSeg"><button data-s="f" aria-pressed="true">Front</button><button data-s="b" aria-pressed="false">Back</button></div>
+  <div class="fmt" id="fmtbar" role="toolbar" aria-label="Text formatting">
+    <span>Format selected text</span>
+    <button data-w="**" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+    <button data-w="*" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+    <button data-w="__" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+    <button data-w="[[" title="Mark as hint" aria-label="Mark as hint"><mark class="h">Hint</mark></button>
+  </div>
+  <p class="hint" style="margin-top:6px">Works in every text box: **bold**, *italic*, __underline__ and [[hint]].</p>
 
   <div id="backMode">
     <label>This card’s back</label>
@@ -164,40 +244,56 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
       <button data-t="stmt">Statement</button><button data-t="shiny">Shiny (gold)</button><button data-t="skills">Real-life skills (red)</button>
     </div>
     <div class="row">
-      <div><label for="topic">Topic</label><input id="topic" maxlength="40"></div>
+      <div><label for="topic">Topic</label><input id="topic" maxlength="50"></div>
       <div><label for="cat">Category</label><select id="cat"></select></div>
     </div>
     <div class="row">
-      <div><label for="catname">Category label <small>on card</small></label><input id="catname" maxlength="18"></div>
+      <div><label for="catname">Category label <small>on card</small></label><input id="catname" maxlength="24"></div>
       <div><label for="color">Header colour</label><input id="color" type="color"></div>
     </div>
     <div class="only-stmt">
       <label for="lead">Source line <small>bold, before the dash, e.g. “1982 Film”</small></label>
-      <input id="lead" maxlength="40">
+      <input id="lead" maxlength="50">
       <label for="stmt">Statement <small>put the hint in [[double brackets]]</small></label>
       <textarea id="stmt" rows="4"></textarea>
       <p class="hint">The host reads this aloud. The [[highlighted]] part is the hint they can repeat when players are stuck.</p>
       <label for="err">Error and correction <small>green strip, not read aloud</small></label>
-      <input id="err" maxlength="90">
+      <input id="err" maxlength="110">
       <label for="exp">Extra detail <small>optional ✓ line</small></label>
-      <input id="exp" maxlength="140">
+      <input id="exp" maxlength="170">
     </div>
     <div class="only-shiny">
-      <label for="qtype">Question type</label>
-      <input id="qtype" maxlength="30" placeholder="e.g. Odd one out, Two of a kind">
-      <label for="q">Question <small>read aloud</small></label>
+      <label>Game</label>
+      <div class="seg" id="games"><button data-g="choice">Multiple choice</button><button data-g="match">Matching</button><button data-g="image">Identify the picture</button><button data-g="order">Put in order</button></div>
+      <label for="qtype">Question type <small>small label above the question</small></label>
+      <input id="qtype" maxlength="40" placeholder="e.g. Odd one out, Two of a kind">
+      <label for="q">Question <small>read aloud, [[hint]] optional</small></label>
       <textarea id="q" rows="3"></textarea>
-      <label for="ans">Answers <small>one per line, start the right one(s) with *</small></label>
-      <textarea id="ans" rows="4"></textarea>
-      <label for="shh">Shh note <small>grey, optional context for the host</small></label>
-      <input id="shh" maxlength="140">
+      <div id="gImgBox">
+        <label>Picture to identify</label>
+        <div class="bar" style="margin-top:0"><span class="btn file">Choose picture<input type="file" id="gImg" accept="image/*" aria-label="Choose picture to identify"></span><button id="gImgX">Remove picture</button></div>
+      </div>
+      <div id="ansBox">
+        <label for="ans" id="ansLbl">Answers</label>
+        <textarea id="ans" rows="4"></textarea>
+        <p class="hint" id="ansHint"></p>
+      </div>
+      <div id="pairBox">
+        <label>Matching pairs <small>each side can be words, a picture, or both</small></label>
+        <div id="pairs"></div>
+        <button id="pairAdd" style="margin-top:8px">Add pair</button>
+        <input type="file" id="pairPic" accept="image/*" hidden>
+        <p class="hint">The card shows the right answers. When presenting, the right-hand column is shuffled and lettered, and Reveal shows which letter goes with each number.</p>
+      </div>
+      <label for="shh">Shh note <small>grey, for the host only</small></label>
+      <input id="shh" maxlength="170">
     </div>
   </div>
 
   <div class="only-design" id="designEd">
     <h2 style="margin-top:18px">Deck back design</h2>
-    <label for="bTitle">Title</label><input id="bTitle" maxlength="40">
-    <label for="bTag">Tagline <small>optional</small></label><input id="bTag" maxlength="50">
+    <label for="bTitle">Title</label><input id="bTitle" maxlength="50">
+    <label for="bTag">Tagline <small>optional</small></label><input id="bTag" maxlength="60">
     <div class="row">
       <div><label for="bBg">Background</label><input id="bBg" type="color"></div>
       <div><label for="bInk">Title colour</label><input id="bInk" type="color"></div>
@@ -216,6 +312,19 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
 </main>
 <footer>A fan-made tool for writing your own cards. Not affiliated with the game’s publishers.</footer>
 
+<div id="pres" role="dialog" aria-modal="true" aria-label="Presenting cards">
+  <div class="pstage" id="pstage"></div>
+  <div class="pbar">
+    <button id="pPrev" aria-label="Previous card">← Prev</button>
+    <button id="pHint" class="pri">Hint</button>
+    <button id="pRev">Reveal answer</button>
+    <button id="pNext" aria-label="Next card">Next →</button>
+    <span id="pCount"></span>
+    <button id="pFull">Full screen</button>
+    <button id="pExit">Exit</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Undo</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -225,20 +334,36 @@ footer{max-width:1240px;margin:auto;padding:10px 20px 30px;color:var(--mute);fon
 const CATS=[["Comics","#e5342b"],["Cartoons","#3bb54a"],["Film","#2b8fe0"],["TV","#14a3a8"],["Sci-fi","#3a63d8"],["Fantasy","#7a4fd0"],["Games","#9b3fc4"],["Anime","#d6336c"],["Horror","#f07d1a"],["Books","#1f4e8c"],["Music","#e64fa0"],["Science","#1aa37a"],["History","#9c6b2f"],["Internet","#00a2c7"],["Sports","#d9a400"],["Custom","#555a66"]];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const hl=s=>esc(s).replace(/\[\[([\s\S]+?)\]\]/g,"<mark>$1</mark>");
+// **bold**, *italic*, __underline__, [[hint]]
+const fmt=(s,hint)=>esc(s).replace(/\[\[([\s\S]+?)\]\]/g,hint==="p"?'<span class="phint">$1</span>':"<mark>$1</mark>").replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>").replace(/__([\s\S]+?)__/g,"<u>$1</u>").replace(/\*([^*\n]+?)\*/g,"<em>$1</em>");
+const hasHint=s=>/\[\[[\s\S]+?\]\]/.test(s||"");
+const plain=s=>String(s||"").replace(/\[\[|\]\]|\*\*|__|\*/g,"");
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:"#555a66";
+const isImg=v=>typeof v==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v);
 const uid=()=>Math.random().toString(36).slice(2,9);
-const FF=["type","topic","cat","catname","color","lead","stmt","err","exp","qtype","q","ans","shh"];
-const face=o=>{const f={type:"stmt",topic:"",cat:"Comics",catname:"Comics",color:"#e5342b",lead:"",stmt:"",err:"",exp:"",qtype:"",q:"",ans:"",shh:""};for(const k of FF)if(o&&o[k]!=null)f[k]=String(o[k]);if(!["stmt","shiny","skills"].includes(f.type))f.type="stmt";f.color=hex(f.color);return f};
+const TXT=["topic","catname","lead","stmt","err","exp","qtype","q","ans","shh"];
+const GAMES={choice:"Multiple choice",match:"Matching",image:"Identify the picture",order:"Put in order"};
+const side1=o=>({t:String(o?.t??"").slice(0,200),img:isImg(o?.img)?o.img:""});
+const face=o=>{
+  const f={type:"stmt",topic:"",cat:"Comics",catname:"Comics",color:"#e5342b",lead:"",stmt:"",err:"",exp:"",qtype:"",q:"",ans:"",shh:"",game:"choice",img:"",pairs:[]};
+  if(o){for(const k of[...TXT,"type","cat","color","game"])if(o[k]!=null&&typeof o[k]!=="object")f[k]=String(o[k]);
+    if(isImg(o.img))f.img=o.img;
+    if(Array.isArray(o.pairs))f.pairs=o.pairs.slice(0,8).filter(p=>p&&typeof p==="object").map(p=>({l:side1(p.l),r:side1(p.r)}));}
+  if(!["stmt","shiny","skills"].includes(f.type))f.type="stmt";
+  if(!GAMES[f.game])f.game="choice";
+  f.color=hex(f.color);return f};
+// answer lines: a leading * marks a right answer (*** = right answer in bold)
+const lines=(s,mark=true)=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const ok=mark&&/^\*(?!\*)|^\*\*\*/.test(x);return{ok,t:ok?x.slice(1).trim():x}});
 const card=o=>({id:uid(),...face(o),b:{mode:o?.b?.mode==="face"?"face":"design",...face(o?.b)}});
 const BACK={title:"Erm, actually…",tag:"Custom deck",bg:"#17181d",ink:"#ffffff",stripes:true,s:["#e5342b","#ffcf1f","#3bb54a","#2b8fe0"],img:"",dim:30};
-const back=o=>{const b={...BACK,s:[...BACK.s]};if(o){for(const k of["title","tag"])if(o[k]!=null)b[k]=String(o[k]);for(const k of["bg","ink"])if(o[k])b[k]=hex(o[k]);b.stripes=o.stripes!==false;if(Array.isArray(o.s))b.s=b.s.map((c,i)=>o.s[i]?hex(o.s[i]):c);if(typeof o.img==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.img))b.img=o.img;b.dim=Math.max(0,Math.min(80,+o.dim||0))}return b};
+const back=o=>{const b={...BACK,s:[...BACK.s]};if(o){for(const k of["title","tag"])if(o[k]!=null)b[k]=String(o[k]);for(const k of["bg","ink"])if(o[k])b[k]=hex(o[k]);b.stripes=o.stripes!==false;if(Array.isArray(o.s))b.s=b.s.map((c,i)=>o.s[i]?hex(o.s[i]):c);if(isImg(o.img))b.img=o.img;b.dim=Math.max(0,Math.min(80,+o.dim||0))}return b};
 const deckOf=o=>({id:uid(),name:String(o?.name||"Untitled deck").slice(0,60),back:back(o?.back),cards:(Array.isArray(o?.cards)?o.cards:Array.isArray(o)?o:[]).filter(c=>c&&typeof c==="object").map(card)});
 const SAMPLE=()=>deckOf({name:"Starter deck",cards:[
  {type:"stmt",topic:"The Hobbit",cat:"Books",catname:"Books",color:"#1f4e8c",lead:"1937 Novel",stmt:"Gandalf talks a reluctant Bilbo Baggins into joining Thorin Oakenshield [[and his company of twelve dwarves]] on a quest to take back the Lonely Mountain from the dragon Smaug.",err:"Thorin’s company had thirteen dwarves, not twelve.",exp:"Bilbo was brought along so the party wouldn’t number an unlucky thirteen.",
   b:{mode:"face",type:"stmt",topic:"Treasure Island",cat:"Books",catname:"Books",color:"#1f4e8c",lead:"1883 Novel",stmt:"Young Jim Hawkins sails for a buried hoard aboard the Hispaniola, where the ship’s cook [[Captain Flint]] turns out to be the leader of the mutineers.",err:"The cook is Long John Silver. Flint is his parrot.",exp:"The parrot is named after the late pirate Captain Flint."}},
  {type:"stmt",topic:"Pac-Man",cat:"Games",catname:"Games",color:"#9b3fc4",lead:"1980 Arcade Game",stmt:"Players steer Pac-Man around a maze eating dots while avoiding the four ghosts: Blinky, Pinky, Inky [[and Sue]].",err:"The fourth ghost is Clyde.",exp:"Sue only shows up later, in Ms. Pac-Man."},
- {type:"shiny",topic:"The Solar System",cat:"Science",catname:"Science",color:"#1aa37a",qtype:"Odd one out",q:"Which of these is NOT a moon of Jupiter?",ans:"Io\nEuropa\n*Titan\nGanymede",shh:"Titan is Saturn’s largest moon."}
+ {type:"shiny",topic:"The Solar System",cat:"Science",catname:"Science",color:"#1aa37a",qtype:"Odd one out",q:"Which of these is **NOT** a moon of Jupiter?",ans:"Io\nEuropa\n*Titan\nGanymede",shh:"Titan is Saturn’s largest moon.",
+  b:{mode:"face",type:"shiny",game:"match",topic:"Famous Ships",cat:"History",catname:"History",color:"#9c6b2f",qtype:"Matching",q:"Match each ship to its [[captain]].",pairs:[{l:{t:"Pequod"},r:{t:"Ahab"}},{l:{t:"Nautilus"},r:{t:"Nemo"}},{l:{t:"Hispaniola"},r:{t:"Smollett"}},{l:{t:"Endurance"},r:{t:"Shackleton"}}],shh:"Ahab, Nemo and Smollett are fictional. Shackleton was real."}}
 ]});
 
 // ---- storage ----
@@ -257,30 +382,32 @@ let st;
 function save(){clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("This browser is out of storage space. Export your decks to keep them.")}},250)}
 
 // ---- rendering ----
+const pitem=it=>(it.img?`<div class="pic" style="background-image:url(${it.img})"></div>`:"")+(it.t?`<span>${fmt(it.t)}</span>`:it.img?"":"<span>…</span>");
+function gameBody(c){
+  const head=`${c.qtype?`<div class="qt">${fmt(c.qtype)}</div>`:""}<p class="st">${fmt(c.q)}</p>`;
+  const sh=`<div class="sh">${c.shh?`<span class="shl">Shh</span>${fmt(c.shh)}`:""}</div>`;
+  if(c.game==="match")return head+`<div class="mt">${c.pairs.map(p=>`<div class="mr"><div class="mi">${pitem(p.l)}</div><span class="ar">↔</span><div class="mi">${pitem(p.r)}</div></div>`).join("")}</div>`+sh;
+  if(c.game==="order")return head+`<ol class="or">${lines(c.ans,false).slice(0,8).map(a=>`<li>${fmt(a.t)}</li>`).join("")}</ol>`+sh;
+  const an=`<ul class="an${c.game==="image"?" one":""}">${lines(c.ans).slice(0,6).map(a=>`<li${a.ok?' class="ok"':""}><span>${fmt(a.t)}</span></li>`).join("")}</ul>`;
+  if(c.game==="image")return head+`<div class="ig"><div class="im"${c.img?` style="background-image:url(${c.img})"`:""}>${c.img?"":"Add a picture"}</div>${an}</div>`+sh;
+  return head+an+sh;
+}
 function faceHTML(c){
   const col=hex(c.color);
   const frame=c.type==="shiny"?"linear-gradient(135deg,#f6d46a,#b8861b 45%,#f9e08f 70%,#a87a14)":c.type==="skills"?"#d8322b":"";
-  let body;
-  if(c.type==="stmt"){
-    body=`<p class="st">${c.lead?`<strong>${esc(c.lead)} —</strong> `:""}${hl(c.stmt)}</p>
-    <div class="er"><i>!</i><span>${esc(c.err||"Write the error and correction here")}</span></div>
-    <div class="ex">${esc(c.exp)}</div>`;
-  }else{
-    const an=(c.ans||"").split("\n").map(s=>s.trim()).filter(Boolean).slice(0,6);
-    body=`${c.qtype?`<div class="qt">${esc(c.qtype)}</div>`:""}<p class="st">${hl(c.q)}</p>
-    <ul class="an">${an.map(a=>a[0]==="*"?`<li class="ok">${esc(a.slice(1).trim())}</li>`:`<li>${esc(a)}</li>`).join("")}</ul>
-    <div class="sh">${c.shh?`<b>Shh</b>${esc(c.shh)}`:""}</div>`;
-  }
+  const body=c.type==="stmt"?`<p class="st">${c.lead?`<strong>${fmt(c.lead)} —</strong> `:""}${fmt(c.stmt)}</p>
+    <div class="er"><i>!</i><span>${c.err?fmt(c.err):"Write the error and correction here"}</span></div>
+    <div class="ex">${fmt(c.exp)}</div>`:gameBody(c);
   return `<div class="card${frame?" frame":""}" style="${frame?`background:${frame}`:""}"><div class="face">
-   <div class="hd" style="background:${col}"><div class="tp"><span>${esc(c.topic||"Topic")}</span></div><div class="ct"><b style="background:${col}"></b>${esc(c.catname||c.cat||"")}</div></div>
+   <div class="hd" style="background:${col}"><div class="tp"><span>${fmt(c.topic||"Topic")}</span></div><div class="ct"><b style="background:${col}"></b>${fmt(c.catname||c.cat||"")}</div></div>
    <div class="bd">${body}</div><div class="ft" style="background:${col}"></div></div></div>`;
 }
 function backHTML(b){
   const img=b.img?`background-image:linear-gradient(rgba(0,0,0,${b.dim/100}),rgba(0,0,0,${b.dim/100})),url(${b.img});`:"";
   return `<div class="card bk" style="background-color:${hex(b.bg)};${img}">
    ${b.stripes?`<div class="bs">${b.s.map(c=>`<i style="background:${hex(c)}"></i>`).join("")}</div>`:""}
-   <div class="tt" style="color:${hex(b.ink)}">${esc(b.title)}</div>
-   <div class="tg" style="background:${hex(b.ink)};color:${hex(b.bg)}">${esc(b.tag)}</div></div>`;
+   <div class="tt" style="color:${hex(b.ink)}">${fmt(b.title)}</div>
+   <div class="tg" style="background:${hex(b.ink)};color:${hex(b.bg)}">${fmt(b.tag)}</div></div>`;
 }
 const sideHTML=(c,s)=>s==="f"?faceHTML(c):c.b.mode==="face"?faceHTML(c.b):backHTML(D().back);
 function fitText(root){
@@ -288,9 +415,9 @@ function fitText(root){
   const tp=root.querySelector(".tp span"),hd=root.querySelector(".hd"),ct=root.querySelector(".ct");
   let fs=25;tp.style.fontSize=fs+"px";
   while(tp.scrollWidth>hd.clientWidth-ct.offsetWidth-60&&fs>14){fs--;tp.style.fontSize=fs+"px"}
-  const bd=root.querySelector(".bd"),p=root.querySelector(".st");
-  let s=17;p.style.fontSize=s+"px";
-  while(bd.scrollHeight>bd.clientHeight+1&&s>11){s-=.5;p.style.fontSize=s+"px"}
+  const bd=root.querySelector(".bd");
+  let s=17;bd.style.fontSize=s+"px";
+  while(bd.scrollHeight>bd.clientHeight+1&&s>9){s-=.5;bd.style.fontSize=s+"px"}
 }
 function scale(){for(const f of[$("fitF"),$("fitB")]){const c=f.firstElementChild;if(c)c.style.transform=`scale(${f.clientWidth/525})`}}
 const ro=new ResizeObserver(scale);ro.observe($("fitF"));ro.observe($("fitB"));
@@ -298,11 +425,11 @@ function preview(){
   for(const[s,f]of[["f",$("fitF")],["b",$("fitB")]]){f.innerHTML=sideHTML(C(),s);fitText(f.firstElementChild)}
   scale();
 }
-const tname=t=>t==="stmt"?"Statement":t==="shiny"?"Shiny":"Skills";
+const tname=c=>c.type==="stmt"?"Statement":(c.type==="shiny"?"Shiny":"Skills")+(c.game!=="choice"?" · "+GAMES[c.game]:"");
 function list(){
   $("deckSel").innerHTML=S.decks.map((d,i)=>`<option value="${i}"${i===S.d?" selected":""}>${esc(d.name)} (${d.cards.length})</option>`).join("");
   $("deckName").value=D().name;
-  $("deck").innerHTML=D().cards.map((c,i)=>`<button data-i="${i}" aria-current="${i===S.c}"><span class="sw" style="background:${hex(c.color)}"></span><span class="nm">${esc(c.topic||"Untitled")}${c.b.mode==="face"?` / ${esc(c.b.topic||"Untitled")}`:""}</span><span class="ty">${tname(c.type)}</span></button>`).join("");
+  $("deck").innerHTML=D().cards.map((c,i)=>`<button data-i="${i}" aria-current="${i===S.c}"><span class="sw" style="background:${hex(c.color)}"></span><span class="nm">${esc(plain(c.topic)||"Untitled")}${c.b.mode==="face"?` / ${esc(plain(c.b.topic)||"Untitled")}`:""}</span><span class="ty">${tname(c)}</span></button>`).join("");
   $("samp").hidden=D().name!=="Starter deck";
 }
 const target=()=>side==="f"?C():C().b;
@@ -316,7 +443,12 @@ function load(){
   document.querySelectorAll("#modes button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===c.b.mode));
   $("ed").className="panel "+(design?"m-design":"m-face "+(t.type==="stmt"?"t-stmt":"t-shiny"));
   if(!design){
-    for(const f of FF)if(f!=="type"&&f!=="cat")$(f).value=t[f]??"";
+    for(const f of[...TXT,"color"])$(f).value=t[f]??"";
+    document.querySelectorAll("#games button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===t.game));
+    $("ansBox").hidden=t.game==="match";$("pairBox").hidden=t.game!=="match";$("gImgBox").hidden=t.game!=="image";$("gImgX").hidden=!t.img;
+    $("ansLbl").innerHTML=t.game==="order"?'Items <small>one per line, in the correct order</small>':'Answers <small>one per line, start the right one(s) with *</small>';
+    $("ansHint").textContent=t.game==="order"?"The card lists them in order. When presenting, they’re shuffled and Reveal shows each one’s place.":t.game==="image"?"Players name what’s in the picture. Leave answers empty for an open answer, or add options.":"";
+    pairsUI();
     $("cat").value=CATS.some(x=>x[0]===t.cat)?t.cat:"Custom";
     document.querySelectorAll("#types button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t.type));
   }else{
@@ -328,7 +460,45 @@ function render(){clamp();list();preview();load();save()}
 
 // ---- editor events ----
 $("cat").innerHTML=CATS.map(([n])=>`<option>${n}</option>`).join("");
-for(const f of FF)if(f!=="type"&&f!=="cat")$(f).addEventListener("input",()=>{target()[f]=f==="color"?hex($(f).value):$(f).value;preview();if(f==="topic"||f==="color")list();save()});
+for(const f of[...TXT,"color"])$(f).addEventListener("input",()=>{target()[f]=f==="color"?hex($(f).value):$(f).value;preview();if(f==="topic"||f==="color")list();save()});
+$("games").addEventListener("click",e=>{const g=e.target.closest("button")?.dataset.g;if(!g)return;const t=target();t.game=g;if(g==="match"&&!t.pairs.length)t.pairs=[{l:side1(),r:side1()},{l:side1(),r:side1()}];render()});
+async function shrink(file,max){
+  const bm=await createImageBitmap(file),k=Math.min(1,max/Math.max(bm.width,bm.height));
+  const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(bm.width*k));cv.height=Math.max(1,Math.round(bm.height*k));
+  const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(bm,0,0,cv.width,cv.height);
+  return cv.toDataURL("image/jpeg",.85);
+}
+$("gImg").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{target().img=await shrink(f,900);render()}catch(err){toast("That picture couldn’t be opened.")}});
+$("gImgX").onclick=()=>{target().img="";render()};
+// matching pairs editor
+function pairsUI(){
+  const t=target();if(t.game!=="match"){$("pairs").innerHTML="";return}
+  const cell=(p,i,k)=>`<div class="cell"><input data-i="${i}" data-k="${k}" value="${esc(p[k].t)}" maxlength="200" aria-label="Pair ${i+1} ${k==="l"?"left":"right"} words" placeholder="${k==="l"?"Left":"Right"}"><button class="pic" data-pic="${i}" data-k="${k}" aria-label="${p[k].img?"Remove":"Add"} picture, pair ${i+1} ${k==="l"?"left":"right"}"${p[k].img?` style="background-image:url(${p[k].img})"`:""}>${p[k].img?"":"Pic"}</button></div>`;
+  $("pairs").innerHTML=t.pairs.map((p,i)=>`<div class="pr"><span class="n">${i+1}</span>${cell(p,i,"l")}<span class="ar">↔</span>${cell(p,i,"r")}<button class="x" data-del="${i}" aria-label="Delete pair ${i+1}">✕</button></div>`).join("");
+  $("pairAdd").disabled=t.pairs.length>=8;
+}
+$("pairs").addEventListener("input",e=>{const el=e.target;if(el.dataset.k==null)return;target().pairs[+el.dataset.i][el.dataset.k].t=el.value;preview();save()});
+let picFor=null;
+$("pairs").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const t=target();
+  if(b.dataset.del!=null){t.pairs.splice(+b.dataset.del,1);render();return}
+  if(b.dataset.pic!=null){const it=t.pairs[+b.dataset.pic][b.dataset.k];if(it.img){it.img="";render()}else{picFor=[+b.dataset.pic,b.dataset.k];$("pairPic").click()}}
+});
+$("pairPic").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f||!picFor)return;try{const[i,k]=picFor;target().pairs[i][k].img=await shrink(f,500);render()}catch(err){toast("That picture couldn’t be opened.")}});
+$("pairAdd").onclick=()=>{const t=target();if(t.pairs.length<8){t.pairs.push({l:side1(),r:side1()});render();$("pairs").querySelector(".pr:last-child input")?.focus()}};
+// formatting toolbar
+let lastField=null;
+const isText=el=>el&&(el.tagName==="TEXTAREA"||(el.tagName==="INPUT"&&(!el.getAttribute("type")||el.type==="text")));
+$("ed").addEventListener("focusin",e=>{if(isText(e.target))lastField=e.target});
+function wrap(el,w){
+  if(!el)return;const close=w==="[["?"]]":w,a=el.selectionStart??el.value.length,b=el.selectionEnd??a,v=el.value,sel=v.slice(a,b);
+  if(sel.length>=w.length+close.length&&sel.startsWith(w)&&sel.endsWith(close)){el.value=v.slice(0,a)+sel.slice(w.length,sel.length-close.length)+v.slice(b);el.setSelectionRange(a,b-w.length-close.length)}
+  else{el.value=v.slice(0,a)+w+sel+close+v.slice(b);if(sel)el.setSelectionRange(a,b+w.length+close.length);else el.setSelectionRange(a+w.length,a+w.length)}
+  el.focus();el.dispatchEvent(new Event("input",{bubbles:true}));
+}
+$("fmtbar").addEventListener("mousedown",e=>{if(e.target.closest("button"))e.preventDefault()});
+$("fmtbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(!lastField||!document.body.contains(lastField)){toast("Click into a text box first, then select the words to format.");return}wrap(lastField,b.dataset.w)});
+$("ed").addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||!isText(e.target))return;const w={b:"**",i:"*",u:"__"}[e.key.toLowerCase()];if(w){e.preventDefault();wrap(e.target,w)}});
 $("cat").addEventListener("change",()=>{const t=target(),k=CATS.find(x=>x[0]===$("cat").value);t.cat=k[0];if(k[0]!=="Custom"){t.color=k[1];t.catname=k[0]}render()});
 $("types").addEventListener("click",e=>{const t=e.target.closest("button")?.dataset.t;if(!t)return;target().type=t;render()});
 $("modes").addEventListener("click",e=>{const m=e.target.closest("button")?.dataset.m;if(!m)return;C().b.mode=m;render()});
@@ -374,7 +544,7 @@ function toast(m,undoable){$("tmsg").textContent=m;$("undo").style.display=undoa
 // ---- files ----
 const fname=s=>(s||"card").normalize("NFKD").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase().slice(0,50)||"card";
 const strip=d=>({name:d.name,back:d.back,cards:d.cards.map(({id,...c})=>c)});
-const deckFile=d=>new Blob([JSON.stringify({format:"um-card-deck",version:2,...strip(d)},null,1)],{type:"application/json"});
+const deckFile=d=>new Blob([JSON.stringify({format:"um-card-deck",version:3,...strip(d)},null,1)],{type:"application/json"});
 let dl;
 async function saveFile(name,blob){
   try{if(dl===undefined)dl=window.claude?.use?await Promise.race([window.claude.use("downloads"),new Promise(r=>setTimeout(()=>r(null),3000))]):null}catch(e){dl=null}
@@ -382,7 +552,7 @@ async function saveFile(name,blob){
   const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 $("exp1").onclick=()=>saveFile(fname(D().name)+".deck.json",deckFile(D()));
-$("expAll").onclick=()=>saveFile("all-decks.json",new Blob([JSON.stringify({format:"um-card-decks",version:2,decks:S.decks.map(strip)},null,1)],{type:"application/json"}));
+$("expAll").onclick=()=>saveFile("all-decks.json",new Blob([JSON.stringify({format:"um-card-decks",version:3,decks:S.decks.map(strip)},null,1)],{type:"application/json"}));
 $("imp").addEventListener("change",async e=>{
   const fs=[...e.target.files];e.target.value="";let n=0,bad=0;
   for(const f of fs){
@@ -403,13 +573,17 @@ async function shot(c,s,round){
   const el=host.firstElementChild;el.style.boxShadow="none";if(!round)el.style.borderRadius="0";
   await document.fonts.ready;fitText(el);
   // the image tool paints a highlight that wraps lines as one box, so highlight word by word
-  el.querySelectorAll("mark").forEach(m=>{const f=document.createDocumentFragment();const ws=m.textContent.split(/(?<=\s)/);ws.forEach((w,i)=>{const k=document.createElement("mark");k.textContent=w;k.style.cssText=`padding:0 ${i===ws.length-1?2:1}px 0 ${i?0:2}px;margin-right:${i===ws.length-1?0:-1}px`;f.append(k)});m.replaceWith(f)});
+  el.querySelectorAll("mark").forEach(m=>{
+    const tw=document.createTreeWalker(m,NodeFilter.SHOW_TEXT),ts=[];while(tw.nextNode())ts.push(tw.currentNode);
+    ts.forEach(t=>{const f=document.createDocumentFragment();t.data.split(/(?<=\s)/).forEach(w=>{if(!w)return;const k=document.createElement("mark");k.textContent=w;k.style.cssText="padding:0 1px 0 0;margin-right:-1px";f.append(k)});t.replaceWith(f)});
+    m.replaceWith(...m.childNodes);
+  });
   try{return await html2canvas(el,{scale:2,backgroundColor:null,logging:false})}finally{host.remove()}
 }
 const blob=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
 const ready=()=>{if(!window.html2canvas){toast("The image tool didn’t load. Check your connection and reload.");return false}return true};
 async function savePair(s){
-  if(!ready())return;const c=C(),n=fname(c.topic)+(s==="f"?"-front":"-back");
+  if(!ready())return;const c=C(),n=fname(plain(c.topic))+(s==="f"?"-front":"-back");
   try{await saveFile(n+"-rounded.png",await blob(await shot(c,s,true)));await saveFile(n+"-print.png",await blob(await shot(c,s,false)))}catch(e){toast("The image wasn’t saved.")}
 }
 $("pngF").onclick=()=>savePair("f");
@@ -432,7 +606,7 @@ $("zip").onclick=async()=>{
     const rd=z.folder("cards-rounded"),fr=z.folder("cards-print"),pr=z.folder("print-sheets");let F=[],B=[];
     for(let i=0;i<cards.length;i++){
       b.textContent=`Drawing card ${i+1} of ${cards.length}…`;
-      const f=await shot(cards[i],"f"),k=await shot(cards[i],"b"),nm=`${pad(i+1)}-${fname(cards[i].topic)}`;
+      const f=await shot(cards[i],"f"),k=await shot(cards[i],"b"),nm=`${pad(i+1)}-${fname(plain(cards[i].topic))}`;
       fr.file(nm+"-front.png",await blob(f));fr.file(nm+"-back.png",await blob(k));
       rd.file(nm+"-front.png",await blob(await shot(cards[i],"f",true)));rd.file(nm+"-back.png",await blob(await shot(cards[i],"b",true)));
       F.push(f);B.push(k);
@@ -444,6 +618,63 @@ $("zip").onclick=async()=>{
   }catch(e){toast("The ZIP wasn’t made: "+(e&&e.message||"unknown error"))}
   b.disabled=false;b.textContent=t;
 };
+
+// ---- present mode ----
+const LET="ABCDEFGHIJ";
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+function shuffle(n,key){const r=seeded(key),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(n>1&&a.every((v,i)=>v===i))a.push(a.shift());return a}
+function presentHTML(f){
+  const col=hex(f.color);let body;
+  if(f.type==="stmt"){
+    body=`<p class="pq">${f.lead?`<strong>${fmt(f.lead)} —</strong> `:""}${fmt(f.stmt,"p")}</p><div class="prev"><div class="per">${fmt(f.err)}</div>${f.exp?`<div class="pex">✓ ${fmt(f.exp)}</div>`:""}</div>`;
+  }else{
+    const q=`${f.qtype?`<div class="pqt">${fmt(f.qtype)}</div>`:""}<p class="pq">${fmt(f.q,"p")}</p>`,key=f.q+"|"+f.ans+"|"+f.pairs.map(p=>p.l.t+p.r.t).join();
+    if(f.game==="match"){
+      const pm=shuffle(f.pairs.length,key);
+      body=q+`<div class="pm"><ol class="pl">${f.pairs.map((p,i)=>`<li><span class="pn">${i+1}</span><div class="pc">${pitem(p.l)}</div><span class="pb">${LET[pm.indexOf(i)]}</span></li>`).join("")}</ol><ol class="pl">${pm.map((pi,j)=>`<li><span class="pn">${LET[j]}</span><div class="pc">${pitem(f.pairs[pi].r)}</div></li>`).join("")}</ol></div>`;
+    }else if(f.game==="order"){
+      const it=lines(f.ans,false).slice(0,10),pm=shuffle(it.length,key);
+      body=q+`<ol class="pl">${pm.map((i,j)=>`<li><span class="pn">${LET[j]}</span><div class="pc">${fmt(it[i].t)}</div><span class="pb">#${i+1}</span></li>`).join("")}</ol>`;
+    }else{
+      const an=lines(f.ans).slice(0,10),opts=an.length?`<ul class="pa${f.game==="image"?" one":""}">${an.map((a,j)=>`<li${a.ok?' class="ok"':""}><span class="pn">${LET[j]}</span><div class="pc">${fmt(a.t)}</div></li>`).join("")}</ul>`:"";
+      body=q+(f.game==="image"?`<div class="pig"><div class="pim"${f.img?` style="background-image:url(${f.img})"`:""}></div>${opts}</div>`:opts);
+    }
+  }
+  return `<div class="pwrap" style="--c:${col}"><div class="pframe" aria-hidden="true"></div><div class="ppanel"><div class="phd"><div class="tp"><span>${fmt(f.topic||"Topic")}</span></div><div class="ct"><b style="background:${col}"></b>${fmt(f.catname||f.cat||"")}</div></div><div class="pbd">${body}</div></div></div>`;
+}
+const P={slides:[],i:0};
+function pShow(){
+  const f=P.slides[P.i].f,pr=$("pres");
+  pr.classList.remove("p-hint","p-rev");
+  $("pstage").innerHTML=presentHTML(f);
+  $("pHint").disabled=!hasHint(f.type==="stmt"?f.stmt:f.q);$("pHint").textContent="Hint";$("pRev").textContent="Reveal answer";
+  $("pRev").disabled=f.type!=="stmt"&&f.game==="image"&&!lines(f.ans).some(a=>a.ok);
+  $("pCount").textContent=`${P.i+1} / ${P.slides.length}`;
+  $("pPrev").disabled=P.i===0;$("pNext").disabled=P.i===P.slides.length-1;
+}
+function pOpen(){
+  P.slides=[];D().cards.forEach((c,ci)=>{P.slides.push({ci,s:"f",f:c});if(c.b.mode==="face")P.slides.push({ci,s:"b",f:c.b})});
+  P.i=Math.max(0,P.slides.findIndex(x=>x.ci===S.c&&x.s===side));
+  $("pres").classList.add("on");document.body.style.overflow="hidden";pShow();$("pNext").focus();
+}
+function pClose(){$("pres").classList.remove("on");document.body.style.overflow="";if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});$("present").focus()}
+const pGo=d=>{const j=P.i+d;if(j>=0&&j<P.slides.length){P.i=j;pShow()}};
+const pHint=()=>{if($("pHint").disabled)return;const on=$("pres").classList.toggle("p-hint");$("pHint").textContent=on?"Hide hint":"Hint"};
+const pRev=()=>{if($("pRev").disabled)return;const on=$("pres").classList.toggle("p-rev");$("pRev").textContent=on?"Hide answer":"Reveal answer"};
+$("present").onclick=pOpen;$("pExit").onclick=pClose;
+$("pPrev").onclick=()=>pGo(-1);$("pNext").onclick=()=>pGo(1);$("pHint").onclick=pHint;$("pRev").onclick=pRev;
+$("pFull").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await $("pres").requestFullscreen()}catch(e){toast("Full screen isn’t allowed here. Try your browser’s own full screen key (F11).")}};
+document.addEventListener("fullscreenchange",()=>{$("pFull").textContent=document.fullscreenElement?"Leave full screen":"Full screen"});
+document.addEventListener("keydown",e=>{
+  if(!$("pres").classList.contains("on")||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==="ArrowRight"||k==="PageDown"){e.preventDefault();pGo(1)}
+  else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();pGo(-1)}
+  else if(k==="h"||k==="H"){pHint()}
+  else if(k==="r"||k==="R"||(k===" "&&e.target.tagName!=="BUTTON")){e.preventDefault();pRev()}
+  else if(k==="f"||k==="F"){$("pFull").click()}
+  else if(k==="Escape"&&!document.fullscreenElement){pClose()}
+});
 
 render();
 document.fonts?.ready.then(preview);

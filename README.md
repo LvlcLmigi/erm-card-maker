@@ -4,8 +4,11 @@ A fan-made web page for writing custom cards for *Um, Actually*-style trivia cor
 
 Live at https://erm.volbeat.vip
 
-- Keep several decks in the browser; export and import them as `.json` files
+- Keep several decks in the browser; export and import them as `.json` files (older exports still import)
 - Statement cards (highlighted hint plus a correction strip) and shiny or real-life-skills question cards
+- Question games: multiple choice, matching (words or pictures), identify the picture, put in order
+- **Bold**, *italic*, __underline__ and [[hint]] markup in every text field
+- Present mode for projecting cards: answers hidden, animated hint, reveal button, keyboard controls (←/→, H, R, F, Esc)
 - Each back is either a second question or the deck's own editable back design
 - Save single front or back PNGs, or a ZIP of the whole deck with 300 dpi cards, mirrored double-sided print sheets and the deck file
 
