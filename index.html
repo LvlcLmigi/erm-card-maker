@@ -408,6 +408,7 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
       <div id="gImgBox">
         <label id="gImgLbl">Picture to identify</label>
         <div id="gPics" class="gpics"></div>
+        <label class="chk" id="sepBox"><input type="checkbox" id="sep"> Show each picture separately</label>
         <div class="bar" style="margin-top:0"><span class="btn file" id="gImgBtn">Choose picture<input type="file" id="gImg" accept="image/*" aria-label="Choose picture"></span><button id="gImgX">Remove picture</button></div>
       </div>
       <div id="spellBox">
@@ -490,16 +491,21 @@ const pics=f=>[f.img,...(f.imgs||[])].filter(Boolean);
 // answers revealed under the pictures. Older one-picture cards with choices reveal their starred answer
 // grid columns for n pictures: up to 12 fit as two rows of six
 const picCols=n=>n<=3?Math.max(n,1):n===4?2:n<=6?3:n<=8?4:Math.ceil(n/2);
+// "show each picture separately": one audience card / slide per picture, same question on top
+const isSep=f=>f.type!=="stmt"&&f.game==="image"&&f.sep&&pics(f).length>1;
+const picOne=(f,i)=>{const ps=pics(f),a=picAns(f)[i]||"";return{...f,img:ps[i],imgs:[],sep:false,ans:a?"*"+a.replace(/^\*+/,""):"",qtype:(f.qtype?f.qtype+" · ":"")+`Picture ${i+1} of ${ps.length}`}};
+const expand=f=>isSep(f)?pics(f).map((_,i)=>picOne(f,i)):[f];
 const picAns=f=>{const ls=lines(f.ans);if(pics(f).length<=1){const ok=ls.filter(a=>a.ok);return ls.length?[(ok.length?ok:ls).map(a=>a.t).join(" / ")]:[]}return ls.map(a=>a.t)};
 // drawing features: one per line, optional "(2)" or "(2 pts)" at the end, 1 point by default
 const feats=s=>lines(s,false).slice(0,10).map(a=>{const m=a.t.match(/\s*\((\d{1,2})\s*(?:pts?|points?)?\)\s*$/i);return{t:m?a.t.slice(0,m.index):a.t,pts:m?+m[1]:1}});
 const featList=(f,cls)=>{const fs=feats(f.ans),tot=fs.reduce((a,b)=>a+b.pts,0);return fs.length?`<ul class="${cls}">${fs.map((x,i)=>`<li style="transition-delay:${(.15+i*.12).toFixed(2)}s"><span>${fmt(x.t)}</span><b class="pt">+${x.pts}</b></li>`).join("")}<li class="tot" style="transition-delay:${(.15+fs.length*.12).toFixed(2)}s"><span>Total</span><b class="pt">${tot}</b></li></ul>`:""};
 const side1=o=>({t:String(o?.t??"").slice(0,200),img:isImg(o?.img)?o.img:""});
 const face=o=>{
-  const f={type:"stmt",topic:"",cat:"Comics",catname:"Comics",color:"#e5342b",lead:"",stmt:"",err:"",exp:"",qtype:"",q:"",ans:"",shh:"",word:"",phon:"",game:"choice",img:"",imgs:[],pairs:[]};
+  const f={type:"stmt",topic:"",cat:"Comics",catname:"Comics",color:"#e5342b",lead:"",stmt:"",err:"",exp:"",qtype:"",q:"",ans:"",shh:"",word:"",phon:"",game:"choice",img:"",imgs:[],sep:false,pairs:[]};
   if(o){for(const k of[...TXT,"type","cat","color","game"])if(o[k]!=null&&typeof o[k]!=="object")f[k]=String(o[k]);
     if(isImg(o.img))f.img=o.img;
     if(Array.isArray(o.imgs))f.imgs=o.imgs.filter(isImg).slice(0,11);
+    f.sep=o.sep===true;
     if(Array.isArray(o.pairs))f.pairs=o.pairs.slice(0,8).filter(p=>p&&typeof p==="object").map(p=>({l:side1(p.l),r:side1(p.r)}));}
   if(!["stmt","shiny","skills"].includes(f.type))f.type="stmt";
   if(!GAMES[f.game])f.game="choice";
@@ -634,6 +640,7 @@ function load(){
     const multi=t.game==="image";$("gImg").multiple=multi;$("gImgX").hidden=multi||!t.img;
     $("gImgBtn").firstChild.textContent=multi?(t.img?"Add pictures":"Choose pictures"):"Choose picture";
     $("gImgBtn").hidden=multi&&pics(t).length>=12;
+    $("sepBox").hidden=!multi||pics(t).length<2;$("sep").checked=!!t.sep;
     $("gPics").innerHTML=multi?pics(t).map((u,i)=>`<div class="gpic" style="background-image:url(${u})"><b>${i+1}</b><button data-rm="${i}" aria-label="Remove picture ${i+1}">✕</button></div>`).join(""):"";
     $("ansLbl").textContent=t.game==="image"?(pics(t).length>1?"Answers, one per picture in order":"Answer"):t.game==="draw"?"Features to score":t.game==="order"?"Items in the correct order":"Answers";
     $("ans").placeholder=t.game==="image"?(pics(t).length>1?"Answer for picture 1\nAnswer for picture 2":"What the picture shows"):t.game==="draw"?"Big round ears\nLong tail (2)":t.game==="order"?"First\nSecond\nThird":"Wrong answer\n*Right answer";
@@ -665,6 +672,7 @@ $("gImg").addEventListener("change",async e=>{
     render();
   }catch(err){toast("That picture couldn’t be opened.");render()}
 });
+$("sep").addEventListener("change",e=>{target().sep=e.target.checked;render()});
 $("gPics").addEventListener("click",e=>{const b=e.target.closest("button[data-rm]");if(!b)return;const t=target(),i=+b.dataset.rm;if(i===0)t.img=t.imgs.shift()||"";else t.imgs.splice(i-1,1);render()});
 $("gImgX").onclick=()=>{target().img="";render()};
 // matching pairs editor
@@ -781,7 +789,13 @@ async function shotH(html,round){
 const blob=cv=>new Promise(r=>cv.toBlob(r,"image/png"));
 const ready=()=>{if(!window.html2canvas){toast("The image tool didn’t load. Check your connection and reload.");return false}return true};
 async function savePair(s){
-  if(!ready())return;const c=C(),n=fname(plain(c.topic))+(s==="f"?"-front":"-back");
+  if(!ready())return;const c=C(),n=fname(plain(c.topic))+(s==="f"?"-front":"-back"),f=s==="f"?c:c.b.mode==="face"?c.b:null;
+  if(f&&isSep(f)&&window.JSZip){
+    try{const z=new JSZip(),parts=expand(f),pad=x=>String(x).padStart(2,"0");
+      z.file(n+"-host-rounded.png",await blob(await shotH(faceHTML(f),true)));z.file(n+"-host-print.png",await blob(await shotH(faceHTML(f),false)));
+      for(let j=0;j<parts.length;j++){z.file(`${n}-audience-pic${pad(j+1)}-rounded.png`,await blob(await shotH(faceHTML(parts[j],true),true)));z.file(`${n}-audience-pic${pad(j+1)}-print.png`,await blob(await shotH(faceHTML(parts[j],true),false)))}
+      await saveFile(n+"-pictures.zip",await z.generateAsync({type:"blob"}))}catch(e){toast("The images weren’t saved.")}
+    return}
   try{await saveFile(n+"-rounded.png",await blob(await shot(c,s,true)));await saveFile(n+"-print.png",await blob(await shot(c,s,false)))}catch(e){toast("The image wasn’t saved.")}
 }
 $("pngF").onclick=()=>savePair("f");
@@ -812,15 +826,21 @@ $("zip").onclick=async()=>{
     }
     // Real Life Play: each question becomes a physical card, host side on the front, audience side on the back
     const faces=[];cards.forEach((c,i)=>{const nm=`${pad(i+1)}-${fname(plain(c.topic))}`;faces.push({f:c,nm});if(c.b.mode==="face")faces.push({f:c.b,nm:`${pad(i+1)}b-${fname(plain(c.b.topic))}`})});
-    const rl=z.folder("real-life-play"),rlr=rl.folder("cards-rounded"),rlp=rl.folder("cards-print"),rls=rl.folder("print-sheets");F=[];B=[];
+    const rl=z.folder("real-life-play"),rlr=rl.folder("cards-rounded"),rlp=rl.folder("cards-print"),rls=rl.folder("print-sheets");F=[];B=[];let P8=0;
     for(let i=0;i<faces.length;i++){
       b.textContent=`Real Life Play card ${i+1} of ${faces.length}…`;
-      const {f,nm}=faces[i],h=await shotH(faceHTML(f),false),a=await shotH(faceHTML(f,true),false);
-      rlp.file(nm+"-1-host.png",await blob(h));rlp.file(nm+"-2-audience.png",await blob(a));
-      rlr.file(nm+"-1-host.png",await blob(await shotH(faceHTML(f),true)));rlr.file(nm+"-2-audience.png",await blob(await shotH(faceHTML(f,true),true)));
-      F.push(h);B.push(a);
-      if(F.length===8||i===faces.length-1){const p=Math.ceil((i+1)/8);rls.file(`sheet-${pad(p)}-fronts-host.png`,await blob(sheet(F,false)));rls.file(`sheet-${pad(p)}-backs-audience.png`,await blob(sheet(B,true)));F=[];B=[]}
+      const {f,nm}=faces[i],h=await shotH(faceHTML(f),false);
+      rlp.file(nm+"-1-host.png",await blob(h));rlr.file(nm+"-1-host.png",await blob(await shotH(faceHTML(f),true)));
+      // separate pictures: one host key, one audience card per picture (the key is repeated on the back of each when printed)
+      const parts=expand(f);
+      for(let j=0;j<parts.length;j++){
+        const a=await shotH(faceHTML(parts[j],true),false),an=nm+(parts.length>1?`-pic${pad(j+1)}`:"")+"-2-audience.png";
+        rlp.file(an,await blob(a));rlr.file(an,await blob(await shotH(faceHTML(parts[j],true),true)));
+        F.push(h);B.push(a);
+        if(F.length===8){P8++;rls.file(`sheet-${pad(P8)}-fronts-host.png`,await blob(sheet(F,false)));rls.file(`sheet-${pad(P8)}-backs-audience.png`,await blob(sheet(B,true)));F=[];B=[]}
+      }
     }
+    if(F.length){P8++;rls.file(`sheet-${pad(P8)}-fronts-host.png`,await blob(sheet(F,false)));rls.file(`sheet-${pad(P8)}-backs-audience.png`,await blob(sheet(B,true)));F=[];B=[]}
     b.textContent="Writing presentation…";
     z.file(`present-${fname(d.name)}.html`,presentFile(d));
     z.file("README.txt",zipReadme(d));
@@ -873,7 +893,7 @@ function pShow(){
   $("pPrev").disabled=P.i===0;$("pNext").disabled=P.i===P.slides.length-1;
 }
 function pOpen(){
-  P.slides=[];D().cards.forEach((c,ci)=>{P.slides.push({ci,s:"f",f:c});if(c.b.mode==="face")P.slides.push({ci,s:"b",f:c.b})});
+  P.slides=[];D().cards.forEach((c,ci)=>{expand(c).forEach(f=>P.slides.push({ci,s:"f",f}));if(c.b.mode==="face")expand(c.b).forEach(f=>P.slides.push({ci,s:"b",f}))});
   P.i=Math.max(0,P.slides.findIndex(x=>x.ci===S.c&&x.s===side));
   $("toast").style.display="none";$("pres").classList.add("on");document.body.style.overflow="hidden";pShow();$("pNext").focus();
 }
@@ -898,9 +918,9 @@ document.addEventListener("keydown",e=>{
 
 // ---- standalone presentation file ----
 function presentFile(d){
-  const fns={esc,fmt,hasHint,plain,hex,isImg,pics,picCols,picAns,lines,feats,featList,pitem,keyOf};
+  const fns={esc,fmt,hasHint,plain,hex,isImg,pics,picCols,isSep,picOne,expand,picAns,lines,feats,featList,pitem,keyOf};
   const lib=`const LET=${JSON.stringify(LET)};\n`+Object.entries(fns).map(([k,f])=>`const ${k}=${f.toString()};`).join("\n")+"\n"+[seeded,shuffle,presentHTML,pShow].map(f=>f.toString()).join("\n");
-  const slides=[];d.cards.forEach(c=>{const s=({id,b,...x})=>x;slides.push({f:s(c)});if(c.b.mode==="face")slides.push({f:s(c.b)})});
+  const slides=[];d.cards.forEach(c=>{const s=({id,b,...x})=>x;expand(s(c)).forEach(f=>slides.push({f}));if(c.b.mode==="face")expand(s(c.b)).forEach(f=>slides.push({f}))});
   const data=JSON.stringify(slides).replace(/</g,"\\u003c");
   const css=$("cardcss").textContent;
   const bar=$("pres").querySelector(".pbar").outerHTML.replace(/<button id="pExit">[\s\S]*?<\/button>/,"");
