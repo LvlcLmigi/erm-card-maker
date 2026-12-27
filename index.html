@@ -68,6 +68,14 @@ body{margin:0;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 .card .or{margin:8px 0 0;padding-left:1.5em;display:grid;gap:3px;font-weight:700;font-size:.85em}
 .card .lt{font:700 .85em/1 Oswald,sans-serif;background:#16171c;color:#fff;border-radius:5px;padding:3px 6px;flex:none;margin-right:2px}
 .card .an li .lt{margin-right:6px}
+.card .spw{margin:auto 0;text-align:center}
+.card .wd{font:700 2.3em/1.05 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.card .ph{color:#6b6e78;font-size:.85em;margin-top:6px}
+.card .mp{flex:1 1 0;min-height:0;display:grid;gap:8px;margin:8px 0 4px}
+.card .mpi{display:flex;flex-direction:column;min-height:0;gap:3px}
+.card .mpi .im{flex:1;min-height:30px;position:relative}
+.card .mpi .lt{position:absolute;left:4px;top:4px}
+.card .cp{font-weight:700;font-size:.72em;text-align:center;line-height:1.2}
 .card .drw{margin:auto;font:700 40px/1 Oswald,sans-serif;font-style:italic;text-transform:uppercase;color:#d5d6dc}
 .card .shl{font-weight:800;text-transform:uppercase;font-size:11px;margin-right:4px}
 
@@ -79,6 +87,17 @@ body{margin:0;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 .card .pt,.pfl .pt{background:#2fa84f;color:#fff;border-radius:999px;padding:0 .55em;font:700 .9em/1.6 Oswald,sans-serif;flex:none}
 .pig.noimg{grid-template-columns:minmax(0,1fr)}
 .pdr .pim{min-height:46vh}
+.psp{display:flex;flex-wrap:wrap;gap:.2em;justify-content:center;margin:auto 0}
+.psp span{font:700 1.7em/1 Oswald,sans-serif;text-transform:uppercase;background:#16171c;color:#fff;border-radius:.14em;padding:.16em .28em;min-width:1.15em;text-align:center;opacity:0;transform:translateY(.4em);transition:opacity .35s,transform .35s}
+.psp span.gap{background:none;min-width:.5em}
+.p-rev .psp span{opacity:1;transform:none}
+.pmp{display:grid;gap:.6em}
+.pmpi{display:flex;flex-direction:column;gap:.3em;min-width:0}
+.pmpi .pim{min-height:var(--h,26vh);position:relative}
+.pmpi .pim .pn{position:absolute;left:.4em;top:.4em}
+.pcap{text-align:center;font-weight:800;font-size:.75em;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.p-rev .pcap{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.psp span,.pcap{transition:none}}
 .pfl{list-style:none;margin:0;padding:0;display:grid;gap:.35em;align-content:start;font-weight:700;font-size:.8em}
 .pfl li{display:flex;gap:.5em;align-items:center;border:3px solid #e3e3e8;border-radius:14px;padding:.3em .6em;opacity:0;transform:translateX(18px);transition:opacity .45s,transform .45s}
 .p-rev .pfl li{opacity:1;transform:none}
@@ -236,6 +255,11 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
 #types button::before{content:"";width:28px;height:20px;border-radius:3px;background:#fff;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);flex:none}
 #types [data-t=shiny]::before{border-color:#d9ab34}#types [data-t=skills]::before{border-color:#d8322b}
 #games{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;border-block:1px solid var(--line);padding:4px 0}
+.gpics{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.gpics:empty{display:none}
+.gpic{position:relative;width:72px;height:56px;border-radius:8px;border:1px solid var(--line);background:var(--bg) center/cover no-repeat}
+.gpic b{position:absolute;left:4px;top:4px;font:700 12px/1 Oswald,sans-serif;background:#16171c;color:#fff;border-radius:4px;padding:2px 5px}
+.gpic button{position:absolute;right:2px;top:2px;min-height:24px;min-width:24px;padding:0;border-radius:6px;font-size:12px}
 #games button{border:0;margin:0;border-radius:0;background:none;color:inherit;justify-content:flex-start;padding:0;font-weight:600;font-size:15px;min-height:36px;gap:9px}
 #games button::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--mute);flex:none}
 #games [aria-pressed=true]{font-weight:800}
@@ -373,14 +397,21 @@ figure{margin:0}figure:has([aria-pressed=true]) .cap>span{color:var(--ink)}
     </div>
     <div class="only-shiny">
       <div class="lab">Game</div>
-      <div class="seg" id="games"><button data-g="choice">Multiple choice</button><button data-g="match">Matching</button><button data-g="image">Identify the picture</button><button data-g="order">Put in order</button><button data-g="draw">Drawing contest</button></div>
+      <div class="seg" id="games"><button data-g="choice">Multiple choice</button><button data-g="match">Matching</button><button data-g="image">Identify the picture</button><button data-g="order">Put in order</button><button data-g="draw">Drawing contest</button><button data-g="spell">Spelling contest</button></div>
       <label for="qtype">Question type</label>
       <input id="qtype" maxlength="40" placeholder="e.g. Odd one out, Two of a kind">
       <label for="q">Question</label>
       <textarea id="q" rows="3"></textarea>
       <div id="gImgBox">
         <label id="gImgLbl">Picture to identify</label>
-        <div class="bar" style="margin-top:0"><span class="btn file">Choose picture<input type="file" id="gImg" accept="image/*" aria-label="Choose picture to identify"></span><button id="gImgX">Remove picture</button></div>
+        <div id="gPics" class="gpics"></div>
+        <div class="bar" style="margin-top:0"><span class="btn file" id="gImgBtn">Choose picture<input type="file" id="gImg" accept="image/*" aria-label="Choose picture"></span><button id="gImgX">Remove picture</button></div>
+      </div>
+      <div id="spellBox">
+        <label for="word">Word to spell</label>
+        <input id="word" maxlength="60" autocomplete="off" spellcheck="false">
+        <label for="phon">How to say it</label>
+        <input id="phon" maxlength="80" placeholder="e.g. ner-DIH-stuh-kul">
       </div>
       <div id="ansBox">
         <label for="ans" id="ansLbl">Answers</label>
@@ -449,16 +480,19 @@ const plain=s=>String(s||"").replace(/\[\[|\]\]|\*\*|__|\*/g,"");
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v)?v:"#555a66";
 const isImg=v=>typeof v==="string"&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v);
 const uid=()=>Math.random().toString(36).slice(2,9);
-const TXT=["topic","catname","lead","stmt","err","exp","qtype","q","ans","shh"];
-const GAMES={choice:"Multiple choice",match:"Matching",image:"Identify the picture",order:"Put in order",draw:"Drawing contest"};
+const TXT=["topic","catname","lead","stmt","err","exp","qtype","q","ans","shh","word","phon"];
+const GAMES={choice:"Multiple choice",match:"Matching",image:"Identify the picture",order:"Put in order",draw:"Drawing contest",spell:"Spelling contest"};
+// pictures for "identify the picture": the first stays in img (older decks), extra ones in imgs
+const pics=f=>[f.img,...(f.imgs||[])].filter(Boolean);
 // drawing features: one per line, optional "(2)" or "(2 pts)" at the end, 1 point by default
 const feats=s=>lines(s,false).slice(0,10).map(a=>{const m=a.t.match(/\s*\((\d{1,2})\s*(?:pts?|points?)?\)\s*$/i);return{t:m?a.t.slice(0,m.index):a.t,pts:m?+m[1]:1}});
 const featList=(f,cls)=>{const fs=feats(f.ans),tot=fs.reduce((a,b)=>a+b.pts,0);return fs.length?`<ul class="${cls}">${fs.map((x,i)=>`<li style="transition-delay:${(.15+i*.12).toFixed(2)}s"><span>${fmt(x.t)}</span><b class="pt">+${x.pts}</b></li>`).join("")}<li class="tot" style="transition-delay:${(.15+fs.length*.12).toFixed(2)}s"><span>Total</span><b class="pt">${tot}</b></li></ul>`:""};
 const side1=o=>({t:String(o?.t??"").slice(0,200),img:isImg(o?.img)?o.img:""});
 const face=o=>{
-  const f={type:"stmt",topic:"",cat:"Comics",catname:"Comics",color:"#e5342b",lead:"",stmt:"",err:"",exp:"",qtype:"",q:"",ans:"",shh:"",game:"choice",img:"",pairs:[]};
+  const f={type:"stmt",topic:"",cat:"Comics",catname:"Comics",color:"#e5342b",lead:"",stmt:"",err:"",exp:"",qtype:"",q:"",ans:"",shh:"",word:"",phon:"",game:"choice",img:"",imgs:[],pairs:[]};
   if(o){for(const k of[...TXT,"type","cat","color","game"])if(o[k]!=null&&typeof o[k]!=="object")f[k]=String(o[k]);
     if(isImg(o.img))f.img=o.img;
+    if(Array.isArray(o.imgs))f.imgs=o.imgs.filter(isImg).slice(0,5);
     if(Array.isArray(o.pairs))f.pairs=o.pairs.slice(0,8).filter(p=>p&&typeof p==="object").map(p=>({l:side1(p.l),r:side1(p.r)}));}
   if(!["stmt","shiny","skills"].includes(f.type))f.type="stmt";
   if(!GAMES[f.game])f.game="choice";
@@ -466,8 +500,9 @@ const face=o=>{
 // answer lines: a leading * marks a right answer (*** = right answer in bold)
 const lines=(s,mark=true)=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const ok=mark&&/^\*(?!\*)|^\*\*\*/.test(x);return{ok,t:ok?x.slice(1).trim():x}});
 const card=o=>({id:uid(),...face(o),b:{mode:o?.b?.mode==="face"?"face":"design",...face(o?.b)}});
-const BACK={title:"Erm, actually…",tag:"Custom deck",bg:"#17181d",ink:"#ffffff",stripes:true,s:["#e5342b","#ffcf1f","#3bb54a","#2b8fe0"],img:"",dim:30};
-const back=o=>{const b={...BACK,s:[...BACK.s]};if(o){for(const k of["title","tag"])if(o[k]!=null)b[k]=String(o[k]);for(const k of["bg","ink"])if(o[k])b[k]=hex(o[k]);b.stripes=o.stripes!==false;if(Array.isArray(o.s))b.s=b.s.map((c,i)=>o.s[i]?hex(o.s[i]):c);if(isImg(o.img))b.img=o.img;b.dim=Math.max(0,Math.min(80,+o.dim||0))}return b};
+const OLDTITLE="Erm, actually…";
+const BACK={title:"Erm, if you were to ask me, I’d say…",tag:"Custom deck",bg:"#17181d",ink:"#ffffff",stripes:true,s:["#e5342b","#ffcf1f","#3bb54a","#2b8fe0"],img:"",dim:30};
+const back=o=>{const b={...BACK,s:[...BACK.s]};if(o){for(const k of["title","tag"])if(o[k]!=null)b[k]=String(o[k]);if(b.title===OLDTITLE)b.title=BACK.title;for(const k of["bg","ink"])if(o[k])b[k]=hex(o[k]);b.stripes=o.stripes!==false;if(Array.isArray(o.s))b.s=b.s.map((c,i)=>o.s[i]?hex(o.s[i]):c);if(isImg(o.img))b.img=o.img;b.dim=Math.max(0,Math.min(80,+o.dim||0))}return b};
 const deckOf=o=>({id:uid(),name:String(o?.name||"Untitled deck").slice(0,60),back:back(o?.back),cards:(Array.isArray(o?.cards)?o.cards:Array.isArray(o)?o:[]).filter(c=>c&&typeof c==="object").map(card)});
 const SAMPLE=()=>deckOf({name:"Starter deck",cards:[
  {type:"stmt",topic:"The Hobbit",cat:"Books",catname:"Books",color:"#1f4e8c",lead:"1937 Novel",stmt:"Gandalf talks a reluctant Bilbo Baggins into joining Thorin Oakenshield [[and his company of twelve dwarves]] on a quest to take back the Lonely Mountain from the dragon Smaug.",err:"Thorin’s company had thirteen dwarves, not twelve.",exp:"Bilbo was brought along so the party wouldn’t number an unlucky thirteen.",
@@ -499,6 +534,8 @@ function gameBody(c){
   const sh=`<div class="sh">${c.shh?`<span class="shl">Shh</span>${fmt(c.shh)}`:""}</div>`;
   if(c.game==="match")return head+`<div class="mt">${c.pairs.map(p=>`<div class="mr"><div class="mi">${pitem(p.l)}</div><span class="ar">↔</span><div class="mi">${pitem(p.r)}</div></div>`).join("")}</div>`+sh;
   if(c.game==="draw")return head+`<div class="ig${c.img?"":" noimg"}">${c.img?`<div class="im" style="background-image:url(${c.img})"></div>`:""}${featList(c,"fl")}</div>`+sh;
+  if(c.game==="spell")return head+`<div class="spw"><div class="wd">${c.word?fmt(c.word):"Word"}</div>${c.phon?`<div class="ph">Say: ${fmt(c.phon)}</div>`:""}</div>`+sh;
+  if(c.game==="image"&&pics(c).length>1){const ps=pics(c),an=lines(c.ans,false);return head+`<div class="mp" style="grid-template-columns:repeat(${Math.min(ps.length,3)},minmax(0,1fr))">${ps.map((u,i)=>`<div class="mpi"><div class="im" style="background-image:url(${u})"><b class="lt">${i+1}</b></div><div class="cp">${an[i]?fmt(an[i].t):"…"}</div></div>`).join("")}</div>`+sh}
   if(c.game==="order")return head+`<ol class="or">${lines(c.ans,false).slice(0,8).map(a=>`<li>${fmt(a.t)}</li>`).join("")}</ol>`+sh;
   const an=`<ul class="an${c.game==="image"?" one":""}">${lines(c.ans).slice(0,6).map(a=>`<li${a.ok?' class="ok"':""}><span>${fmt(a.t)}</span></li>`).join("")}</ul>`;
   if(c.game==="image")return head+`<div class="ig"><div class="im"${c.img?` style="background-image:url(${c.img})"`:""}>${c.img?"":"Add a picture"}</div>${an}</div>`+sh;
@@ -512,6 +549,8 @@ function audBody(c){
   if(c.game==="match"){const pm=shuffle(c.pairs.length,key);return head+`<div class="mt">${c.pairs.map((p,i)=>`<div class="mr"><div class="mi">${lt(i+1)}${pitem(p.l)}</div><span></span><div class="mi">${lt(LET[i])}${pitem(c.pairs[pm[i]].r)}</div></div>`).join("")}</div>`}
   if(c.game==="order"){const it=lines(c.ans,false).slice(0,8),pm=shuffle(it.length,key);return head+`<ul class="an one">${pm.map((i,j)=>`<li>${lt(LET[j])}<span>${fmt(it[i].t)}</span></li>`).join("")}</ul>`}
   if(c.game==="draw")return head+`<div class="drw">Draw it!</div>`;
+  if(c.game==="spell")return head+`<div class="drw">Spell it!</div>`;
+  if(c.game==="image"&&pics(c).length>1){const ps=pics(c);return head+`<div class="mp" style="grid-template-columns:repeat(${Math.min(ps.length,3)},minmax(0,1fr))">${ps.map((u,i)=>`<div class="mpi"><div class="im" style="background-image:url(${u})"><b class="lt">${i+1}</b></div></div>`).join("")}</div>`}
   const an=lines(c.ans).slice(0,c.game==="image"?6:6),opts=`<ul class="an${c.game==="image"?" one":""}">${an.map((a,j)=>`<li>${lt(LET[j])}<span>${fmt(a.t)}</span></li>`).join("")}</ul>`;
   if(c.game==="image")return head+`<div class="ig${an.length?"":" noimg"}"><div class="im"${c.img?` style="background-image:url(${c.img})"`:""}></div>${an.length?opts:""}</div>`;
   return head+opts;
@@ -583,9 +622,14 @@ function load(){
   if(!design){
     for(const f of[...TXT,"color"])$(f).value=t[f]??"";
     document.querySelectorAll("#games button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===t.game));
-    $("ansBox").hidden=t.game==="match";$("pairBox").hidden=t.game!=="match";$("gImgBox").hidden=t.game!=="image"&&t.game!=="draw";$("gImgLbl").textContent=t.game==="draw"?"Example drawing":"Picture to identify";$("gImgX").hidden=!t.img;
-    $("ansLbl").textContent=t.game==="draw"?"Features to score":t.game==="order"?"Items in the correct order":"Answers";
-    $("ans").placeholder=t.game==="draw"?"Big round ears\nLong tail (2)":t.game==="order"?"First\nSecond\nThird":"Wrong answer\n*Right answer";
+    $("ansBox").hidden=t.game==="match";$("pairBox").hidden=t.game!=="match";$("gImgBox").hidden=t.game!=="image"&&t.game!=="draw";$("gImgLbl").textContent=t.game==="draw"?"Example drawing":"Pictures to identify";
+    $("spellBox").hidden=t.game!=="spell";if(t.game==="spell")$("ansBox").hidden=true;
+    const multi=t.game==="image";$("gImg").multiple=multi;$("gImgX").hidden=multi||!t.img;
+    $("gImgBtn").firstChild.textContent=multi?(t.img?"Add pictures":"Choose pictures"):"Choose picture";
+    $("gImgBtn").hidden=multi&&pics(t).length>=6;
+    $("gPics").innerHTML=multi?pics(t).map((u,i)=>`<div class="gpic" style="background-image:url(${u})"><b>${i+1}</b><button data-rm="${i}" aria-label="Remove picture ${i+1}">✕</button></div>`).join(""):"";
+    $("ansLbl").textContent=t.game==="image"&&pics(t).length>1?"Answers, one per picture in order":t.game==="draw"?"Features to score":t.game==="order"?"Items in the correct order":"Answers";
+    $("ans").placeholder=t.game==="image"&&pics(t).length>1?"Answer for picture 1\nAnswer for picture 2":t.game==="draw"?"Big round ears\nLong tail (2)":t.game==="order"?"First\nSecond\nThird":"Wrong answer\n*Right answer";
     pairsUI();
     $("cat").value=CATS.some(x=>x[0]===t.cat)?t.cat:"Custom";
     document.querySelectorAll("#types button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t.type));
@@ -606,7 +650,15 @@ async function shrink(file,max){
   const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(bm,0,0,cv.width,cv.height);
   return cv.toDataURL("image/jpeg",.85);
 }
-$("gImg").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{target().img=await shrink(f,900);render()}catch(err){toast("That picture couldn’t be opened.")}});
+$("gImg").addEventListener("change",async e=>{
+  const fs=[...e.target.files];e.target.value="";if(!fs.length)return;const t=target();
+  try{
+    if(t.game!=="image"){t.img=await shrink(fs[0],900)}
+    else for(const f of fs){if(pics(t).length>=6)break;const u=await shrink(f,pics(t).length?600:900);if(!t.img)t.img=u;else t.imgs.push(u)}
+    render();
+  }catch(err){toast("That picture couldn’t be opened.");render()}
+});
+$("gPics").addEventListener("click",e=>{const b=e.target.closest("button[data-rm]");if(!b)return;const t=target(),i=+b.dataset.rm;if(i===0)t.img=t.imgs.shift()||"";else t.imgs.splice(i-1,1);render()});
 $("gImgX").onclick=()=>{target().img="";render()};
 // matching pairs editor
 function pairsUI(){
@@ -785,6 +837,11 @@ function presentHTML(f){
     if(f.game==="draw"){
       const fl=featList(f,"pfl");
       body=q+`<div class="prev pdr"><div class="pig${f.img?"":" noimg"}">${f.img?`<div class="pim" style="background-image:url(${f.img})"></div>`:""}${fl}</div></div>`;
+    }else if(f.game==="spell"){
+      body=q+`<div class="prev psp">${[...plain(f.word)].map((ch,i)=>ch.trim()?`<span style="transition-delay:${(.1+i*.08).toFixed(2)}s">${esc(ch)}</span>`:`<span class="gap"></span>`).join("")}</div>`;
+    }else if(f.game==="image"&&pics(f).length>1){
+      const ps=pics(f),an=lines(f.ans,false),cols=ps.length<=3?ps.length:ps.length===4?2:3;
+      body=q+`<div class="pmp" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--h:${ps.length>3?"20vh":"34vh"}">${ps.map((u,i)=>`<div class="pmpi"><div class="pim" style="background-image:url(${u})"><span class="pn">${i+1}</span></div><div class="pcap" style="transition-delay:${(.1+i*.15).toFixed(2)}s">${an[i]?fmt(an[i].t):""}</div></div>`).join("")}</div>`;
     }else if(f.game==="match"){
       const pm=shuffle(f.pairs.length,key);
       body=q+`<div class="pm"><ol class="pl">${f.pairs.map((p,i)=>`<li><span class="pn">${i+1}</span><div class="pc">${pitem(p.l)}</div><span class="pb">${LET[pm.indexOf(i)]}</span></li>`).join("")}</ol><ol class="pl">${pm.map((pi,j)=>`<li><span class="pn">${LET[j]}</span><div class="pc">${pitem(f.pairs[pi].r)}</div></li>`).join("")}</ol></div>`;
@@ -804,7 +861,7 @@ function pShow(){
   pr.classList.remove("p-hint","p-rev");
   $("pstage").innerHTML=presentHTML(f);
   $("pHint").disabled=!hasHint(f.type==="stmt"?f.stmt:f.q);$("pHint").textContent="Hint";$("pRev").textContent="Reveal answer";
-  $("pRev").disabled=f.type!=="stmt"&&(f.game==="image"&&!lines(f.ans).some(a=>a.ok)||f.game==="draw"&&!f.img&&!feats(f.ans).length);
+  $("pRev").disabled=f.type!=="stmt"&&(f.game==="image"&&(pics(f).length>1?!lines(f.ans).length:!lines(f.ans).some(a=>a.ok))||f.game==="draw"&&!f.img&&!feats(f.ans).length||f.game==="spell"&&!plain(f.word).trim());
   $("pCount").textContent=`${P.i+1} / ${P.slides.length}`;
   $("pPrev").disabled=P.i===0;$("pNext").disabled=P.i===P.slides.length-1;
 }
@@ -834,7 +891,7 @@ document.addEventListener("keydown",e=>{
 
 // ---- standalone presentation file ----
 function presentFile(d){
-  const fns={esc,fmt,hasHint,hex,isImg,lines,feats,featList,pitem,keyOf};
+  const fns={esc,fmt,hasHint,plain,hex,isImg,pics,lines,feats,featList,pitem,keyOf};
   const lib=`const LET=${JSON.stringify(LET)};\n`+Object.entries(fns).map(([k,f])=>`const ${k}=${f.toString()};`).join("\n")+"\n"+[seeded,shuffle,presentHTML,pShow].map(f=>f.toString()).join("\n");
   const slides=[];d.cards.forEach(c=>{const s=({id,b,...x})=>x;slides.push({f:s(c)});if(c.b.mode==="face")slides.push({f:s(c.b)})});
   const data=JSON.stringify(slides).replace(/</g,"\\u003c");
