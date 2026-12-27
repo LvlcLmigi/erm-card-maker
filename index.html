@@ -76,6 +76,8 @@ body{margin:0;font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 .card .mpi .im{flex:1;min-height:30px;position:relative}
 .card .mpi .lt{position:absolute;left:4px;top:4px}
 .card .cp{font-weight:700;font-size:.72em;text-align:center;line-height:1.2}
+.card .mpi .im{display:flex;align-items:center;justify-content:center;color:#888;font-size:13px}
+.card .mp[style*="repeat(1,"] .cp{font-size:.95em;background:#e8f7ec;color:#1f8a3f;border-radius:999px;padding:3px 10px}
 .card .drw{margin:auto;font:700 40px/1 Oswald,sans-serif;font-style:italic;text-transform:uppercase;color:#d5d6dc}
 .card .shl{font-weight:800;text-transform:uppercase;font-size:11px;margin-right:4px}
 
@@ -484,6 +486,8 @@ const TXT=["topic","catname","lead","stmt","err","exp","qtype","q","ans","shh","
 const GAMES={choice:"Multiple choice",match:"Matching",image:"Identify the picture",order:"Put in order",draw:"Drawing contest",spell:"Spelling contest"};
 // pictures for "identify the picture": the first stays in img (older decks), extra ones in imgs
 const pics=f=>[f.img,...(f.imgs||[])].filter(Boolean);
+// answers revealed under the pictures. Older one-picture cards with choices reveal their starred answer
+const picAns=f=>{const ls=lines(f.ans);if(pics(f).length<=1){const ok=ls.filter(a=>a.ok);return ls.length?[(ok.length?ok:ls).map(a=>a.t).join(" / ")]:[]}return ls.map(a=>a.t)};
 // drawing features: one per line, optional "(2)" or "(2 pts)" at the end, 1 point by default
 const feats=s=>lines(s,false).slice(0,10).map(a=>{const m=a.t.match(/\s*\((\d{1,2})\s*(?:pts?|points?)?\)\s*$/i);return{t:m?a.t.slice(0,m.index):a.t,pts:m?+m[1]:1}});
 const featList=(f,cls)=>{const fs=feats(f.ans),tot=fs.reduce((a,b)=>a+b.pts,0);return fs.length?`<ul class="${cls}">${fs.map((x,i)=>`<li style="transition-delay:${(.15+i*.12).toFixed(2)}s"><span>${fmt(x.t)}</span><b class="pt">+${x.pts}</b></li>`).join("")}<li class="tot" style="transition-delay:${(.15+fs.length*.12).toFixed(2)}s"><span>Total</span><b class="pt">${tot}</b></li></ul>`:""};
@@ -535,7 +539,7 @@ function gameBody(c){
   if(c.game==="match")return head+`<div class="mt">${c.pairs.map(p=>`<div class="mr"><div class="mi">${pitem(p.l)}</div><span class="ar">↔</span><div class="mi">${pitem(p.r)}</div></div>`).join("")}</div>`+sh;
   if(c.game==="draw")return head+`<div class="ig${c.img?"":" noimg"}">${c.img?`<div class="im" style="background-image:url(${c.img})"></div>`:""}${featList(c,"fl")}</div>`+sh;
   if(c.game==="spell")return head+`<div class="spw"><div class="wd">${c.word?fmt(c.word):"Word"}</div>${c.phon?`<div class="ph">Say: ${fmt(c.phon)}</div>`:""}</div>`+sh;
-  if(c.game==="image"&&pics(c).length>1){const ps=pics(c),an=lines(c.ans,false);return head+`<div class="mp" style="grid-template-columns:repeat(${Math.min(ps.length,3)},minmax(0,1fr))">${ps.map((u,i)=>`<div class="mpi"><div class="im" style="background-image:url(${u})"><b class="lt">${i+1}</b></div><div class="cp">${an[i]?fmt(an[i].t):"…"}</div></div>`).join("")}</div>`+sh}
+  if(c.game==="image"){const ps=pics(c),an=picAns(c),one=ps.length<=1;return head+`<div class="mp" style="grid-template-columns:repeat(${Math.max(1,Math.min(ps.length,3))},minmax(0,1fr))">${(ps.length?ps:[""]).map((u,i)=>`<div class="mpi"><div class="im"${u?` style="background-image:url(${u})"`:""}>${one?"":`<b class="lt">${i+1}</b>`}${u?"":"Add a picture"}</div><div class="cp">${an[i]?fmt(an[i]):"…"}</div></div>`).join("")}</div>`+sh}
   if(c.game==="order")return head+`<ol class="or">${lines(c.ans,false).slice(0,8).map(a=>`<li>${fmt(a.t)}</li>`).join("")}</ol>`+sh;
   const an=`<ul class="an${c.game==="image"?" one":""}">${lines(c.ans).slice(0,6).map(a=>`<li${a.ok?' class="ok"':""}><span>${fmt(a.t)}</span></li>`).join("")}</ul>`;
   if(c.game==="image")return head+`<div class="ig"><div class="im"${c.img?` style="background-image:url(${c.img})"`:""}>${c.img?"":"Add a picture"}</div>${an}</div>`+sh;
@@ -550,7 +554,7 @@ function audBody(c){
   if(c.game==="order"){const it=lines(c.ans,false).slice(0,8),pm=shuffle(it.length,key);return head+`<ul class="an one">${pm.map((i,j)=>`<li>${lt(LET[j])}<span>${fmt(it[i].t)}</span></li>`).join("")}</ul>`}
   if(c.game==="draw")return head+`<div class="drw">Draw it!</div>`;
   if(c.game==="spell")return head+`<div class="drw">Spell it!</div>`;
-  if(c.game==="image"&&pics(c).length>1){const ps=pics(c);return head+`<div class="mp" style="grid-template-columns:repeat(${Math.min(ps.length,3)},minmax(0,1fr))">${ps.map((u,i)=>`<div class="mpi"><div class="im" style="background-image:url(${u})"><b class="lt">${i+1}</b></div></div>`).join("")}</div>`}
+  if(c.game==="image"){const ps=pics(c);return head+`<div class="mp" style="grid-template-columns:repeat(${Math.max(1,Math.min(ps.length,3))},minmax(0,1fr))">${ps.map((u,i)=>`<div class="mpi"><div class="im" style="background-image:url(${u})">${ps.length>1?`<b class="lt">${i+1}</b>`:""}</div></div>`).join("")}</div>`}
   const an=lines(c.ans).slice(0,c.game==="image"?6:6),opts=`<ul class="an${c.game==="image"?" one":""}">${an.map((a,j)=>`<li>${lt(LET[j])}<span>${fmt(a.t)}</span></li>`).join("")}</ul>`;
   if(c.game==="image")return head+`<div class="ig${an.length?"":" noimg"}"><div class="im"${c.img?` style="background-image:url(${c.img})"`:""}></div>${an.length?opts:""}</div>`;
   return head+opts;
@@ -628,8 +632,8 @@ function load(){
     $("gImgBtn").firstChild.textContent=multi?(t.img?"Add pictures":"Choose pictures"):"Choose picture";
     $("gImgBtn").hidden=multi&&pics(t).length>=6;
     $("gPics").innerHTML=multi?pics(t).map((u,i)=>`<div class="gpic" style="background-image:url(${u})"><b>${i+1}</b><button data-rm="${i}" aria-label="Remove picture ${i+1}">✕</button></div>`).join(""):"";
-    $("ansLbl").textContent=t.game==="image"&&pics(t).length>1?"Answers, one per picture in order":t.game==="draw"?"Features to score":t.game==="order"?"Items in the correct order":"Answers";
-    $("ans").placeholder=t.game==="image"&&pics(t).length>1?"Answer for picture 1\nAnswer for picture 2":t.game==="draw"?"Big round ears\nLong tail (2)":t.game==="order"?"First\nSecond\nThird":"Wrong answer\n*Right answer";
+    $("ansLbl").textContent=t.game==="image"?(pics(t).length>1?"Answers, one per picture in order":"Answer"):t.game==="draw"?"Features to score":t.game==="order"?"Items in the correct order":"Answers";
+    $("ans").placeholder=t.game==="image"?(pics(t).length>1?"Answer for picture 1\nAnswer for picture 2":"What the picture shows"):t.game==="draw"?"Big round ears\nLong tail (2)":t.game==="order"?"First\nSecond\nThird":"Wrong answer\n*Right answer";
     pairsUI();
     $("cat").value=CATS.some(x=>x[0]===t.cat)?t.cat:"Custom";
     document.querySelectorAll("#types button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t.type));
@@ -839,9 +843,9 @@ function presentHTML(f){
       body=q+`<div class="prev pdr"><div class="pig${f.img?"":" noimg"}">${f.img?`<div class="pim" style="background-image:url(${f.img})"></div>`:""}${fl}</div></div>`;
     }else if(f.game==="spell"){
       body=q+`<div class="prev psp">${[...plain(f.word)].map((ch,i)=>ch.trim()?`<span style="transition-delay:${(.1+i*.08).toFixed(2)}s">${esc(ch)}</span>`:`<span class="gap"></span>`).join("")}</div>`;
-    }else if(f.game==="image"&&pics(f).length>1){
-      const ps=pics(f),an=lines(f.ans,false),cols=ps.length<=3?ps.length:ps.length===4?2:3;
-      body=q+`<div class="pmp" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--h:${ps.length>3?"20vh":"34vh"}">${ps.map((u,i)=>`<div class="pmpi"><div class="pim" style="background-image:url(${u})"><span class="pn">${i+1}</span></div><div class="pcap" style="transition-delay:${(.1+i*.15).toFixed(2)}s">${an[i]?fmt(an[i].t):""}</div></div>`).join("")}</div>`;
+    }else if(f.game==="image"){
+      const ps=pics(f),an=picAns(f),n=ps.length,cols=n<=3?Math.max(n,1):n===4?2:3;
+      body=q+`<div class="pmp" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--h:${n>3?"20vh":n===1?"44vh":"34vh"}">${ps.map((u,i)=>`<div class="pmpi"><div class="pim" style="background-image:url(${u})">${n>1?`<span class="pn">${i+1}</span>`:""}</div><div class="pcap" style="transition-delay:${(.1+i*.15).toFixed(2)}s">${an[i]?fmt(an[i]):""}</div></div>`).join("")}</div>`;
     }else if(f.game==="match"){
       const pm=shuffle(f.pairs.length,key);
       body=q+`<div class="pm"><ol class="pl">${f.pairs.map((p,i)=>`<li><span class="pn">${i+1}</span><div class="pc">${pitem(p.l)}</div><span class="pb">${LET[pm.indexOf(i)]}</span></li>`).join("")}</ol><ol class="pl">${pm.map((pi,j)=>`<li><span class="pn">${LET[j]}</span><div class="pc">${pitem(f.pairs[pi].r)}</div></li>`).join("")}</ol></div>`;
@@ -861,7 +865,7 @@ function pShow(){
   pr.classList.remove("p-hint","p-rev");
   $("pstage").innerHTML=presentHTML(f);
   $("pHint").disabled=!hasHint(f.type==="stmt"?f.stmt:f.q);$("pHint").textContent="Hint";$("pRev").textContent="Reveal answer";
-  $("pRev").disabled=f.type!=="stmt"&&(f.game==="image"&&(pics(f).length>1?!lines(f.ans).length:!lines(f.ans).some(a=>a.ok))||f.game==="draw"&&!f.img&&!feats(f.ans).length||f.game==="spell"&&!plain(f.word).trim());
+  $("pRev").disabled=f.type!=="stmt"&&(f.game==="image"&&!picAns(f).length||f.game==="draw"&&!f.img&&!feats(f.ans).length||f.game==="spell"&&!plain(f.word).trim());
   $("pCount").textContent=`${P.i+1} / ${P.slides.length}`;
   $("pPrev").disabled=P.i===0;$("pNext").disabled=P.i===P.slides.length-1;
 }
@@ -891,7 +895,7 @@ document.addEventListener("keydown",e=>{
 
 // ---- standalone presentation file ----
 function presentFile(d){
-  const fns={esc,fmt,hasHint,plain,hex,isImg,pics,lines,feats,featList,pitem,keyOf};
+  const fns={esc,fmt,hasHint,plain,hex,isImg,pics,picAns,lines,feats,featList,pitem,keyOf};
   const lib=`const LET=${JSON.stringify(LET)};\n`+Object.entries(fns).map(([k,f])=>`const ${k}=${f.toString()};`).join("\n")+"\n"+[seeded,shuffle,presentHTML,pShow].map(f=>f.toString()).join("\n");
   const slides=[];d.cards.forEach(c=>{const s=({id,b,...x})=>x;slides.push({f:s(c)});if(c.b.mode==="face")slides.push({f:s(c.b)})});
   const data=JSON.stringify(slides).replace(/</g,"\\u003c");
